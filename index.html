@@ -1,0 +1,2659 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#09090b">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="MotoCare ID">
+    <meta name="description" content="MotoCare ID - Aplikasi pengingat penggantian sparepart motor, odometer, dan jadwal servis oleh Muchamad Rizal.">
+    <link id="dynamic-manifest" rel="manifest">
+    <link id="apple-touch-icon" rel="apple-touch-icon">
+    <link id="favicon-icon" rel="icon" type="image/png">
+    <title>MotoCare ID - Pengingat Sparepart &amp; Servis Motor</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #09090b;
+            color: #f4f4f5;
+            -webkit-tap-highlight-color: transparent;
+            overflow-x: hidden;
+        }
+        .font-mono-num {
+            font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+        }
+        .safe-top {
+            padding-top: max(0.65rem, env(safe-area-inset-top));
+        }
+        .safe-bottom {
+            padding-bottom: max(0.35rem, env(safe-area-inset-bottom));
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #09090b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #27272a;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #f97316;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-zinc-950 text-zinc-100 selection:bg-orange-500 selection:text-zinc-950">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-4 inset-x-4 z-50 flex flex-col items-center gap-2 pointer-events-none"></div>
+
+    <!-- Header Utama 2 Baris (Anti-Tabrakan di Layar HP Kecil 320px - Desktop) -->
+    <header class="sticky top-0 z-30 bg-zinc-950/95 backdrop-blur-md border-b border-zinc-800 px-3 sm:px-4 pb-2.5 safe-top">
+        <div class="max-w-4xl mx-auto space-y-2">
+            <!-- Baris 1: Logo & Judul di Kiri + Badge Status & Tombol Aksi Compact di Kanan -->
+            <div class="flex items-center justify-between gap-2 min-w-0">
+                <div class="flex items-center gap-2 min-w-0">
+                    <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-orange-500 to-amber-500 flex items-center justify-center text-zinc-950 shadow-lg shadow-orange-500/20 shrink-0">
+                        <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+                        </svg>
+                    </div>
+                    <h1 class="font-extrabold text-sm sm:text-lg tracking-tight text-white truncate">
+                        MotoCare <span class="text-orange-500">ID</span>
+                    </h1>
+                </div>
+
+                    <!-- Tombol Kirim Laporan PDF ke WA (Header) -->
+                    <button type="button" onclick="triggerWhatsAppPDFShare('full')" title="Kirim Laporan PDF ke WhatsApp" class="px-2.5 h-8 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/35 border border-emerald-500/40 text-emerald-300 flex items-center gap-1.5 text-[11px] font-bold transition active:scale-95 shrink-0">
+                        <svg class="w-3.5 h-3.5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+                        </svg>
+                        <span class="hidden sm:inline">PDF WA</span>
+                    </button>
+
+                    <!-- Tombol Pasang di HP -->
+                    <button type="button" onclick="openModal('modal-install-guide')" title="Pasang & Simpan di HP" class="px-2.5 h-8 rounded-xl bg-orange-500/15 hover:bg-orange-500/25 border border-orange-500/40 text-orange-300 flex items-center gap-1 text-[11px] font-bold transition active:scale-95 shrink-0">
+                        <svg class="w-3.5 h-3.5 text-orange-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect width="14" height="20" x="5" y="2" rx="2" ry="2"/>
+                            <path d="M12 6v6"/>
+                            <path d="m9 9 3 3 3-3"/>
+                            <path d="M12 18h.01"/>
+                        </svg>
+                        <span class="hidden md:inline">Pasang HP</span>
+                    </button>
+
+                    <!-- Tombol Notifikasi -->
+                    <button type="button" onclick="handleNotificationBtn()" id="btn-notif" title="Notifikasi Pengingat" class="w-8 h-8 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 flex items-center justify-center transition active:scale-95 shrink-0">
+                        <svg class="w-4 h-4 text-orange-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/>
+                            <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
+                        </svg>
+                    </button>
+
+                    <!-- Tombol Profil Motor -->
+                    <button type="button" onclick="openBikeModal()" title="Profil Motor" class="w-8 h-8 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 flex items-center justify-center transition active:scale-95 shrink-0">
+                        <svg class="w-4 h-4 text-orange-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="18.5" cy="17.5" r="3.5"/>
+                            <circle cx="5.5" cy="17.5" r="3.5"/>
+                            <circle cx="15" cy="5" r="1"/>
+                            <path d="M12 17.5V14l-3-3 4-3 2 3h2"/>
+                        </svg>
+                    </button>
+
+                    <!-- Tombol Info / About (i) -->
+                    <button type="button" onclick="openModal('modal-about')" title="Tentang Aplikasi" class="w-8 h-8 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 flex items-center justify-center transition active:scale-95 shrink-0">
+                        <svg class="w-4 h-4 text-orange-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"/>
+                            <path d="M12 16v-4"/>
+                            <path d="M12 8h.01"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Baris 2 (Sub-Header): Info Motor di Kiri & Odometer Saat Ini di Kanan -->
+            <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-zinc-900 border border-zinc-800/90 text-xs">
+                <button type="button" onclick="openBikeModal()" class="flex items-center gap-1.5 min-w-0 text-left group">
+                    <span class="w-2 h-2 rounded-full bg-orange-500 shrink-0"></span>
+                    <span id="header-bike-info" class="text-[11px] sm:text-xs font-medium text-zinc-300 group-hover:text-white truncate">Honda Vario 160 • H 4567 AB</span>
+                </button>
+                <button type="button" onclick="openOdometerModal()" title="Klik untuk ubah odometer" class="flex items-center gap-1 font-mono-num text-[11px] sm:text-xs font-bold text-orange-400 hover:text-orange-300 shrink-0">
+                    <svg class="w-3.5 h-3.5 text-orange-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m12 14 4-4"/>
+                        <path d="M3.34 19a10 10 0 1 1 17.32 0"/>
+                    </svg>
+                    <span id="header-odo-val">14.850</span>
+                    <span class="text-[10px] text-zinc-400 font-sans font-semibold">KM</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Konten Utama -->
+    <main class="flex-1 w-full max-w-4xl mx-auto px-3.5 sm:px-4 pt-4 pb-24 space-y-5">
+
+        <!-- ==================== TAB 1: RINGKASAN (DASHBOARD) ==================== -->
+        <section id="view-dashboard" class="space-y-4">
+            <!-- Banner Peringatan Mendesak -->
+            <div id="dash-alert-banner" class="hidden rounded-2xl bg-gradient-to-r from-red-950/90 via-red-900/60 to-orange-950/80 border border-red-500/50 p-4 shadow-lg">
+                <div class="flex items-start gap-3">
+                    <div class="p-2 rounded-xl bg-red-500/20 text-red-400 shrink-0 mt-0.5">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
+                            <path d="M12 9v4"/>
+                            <path d="M12 17h.01"/>
+                        </svg>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <h2 class="text-sm font-bold text-red-200">Peringatan Perawatan Motor!</h2>
+                        <p id="dash-alert-text" class="text-xs text-red-300/95 mt-0.5 leading-relaxed"></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kartu Utama Odometer & Quick Update -->
+            <div class="rounded-2xl bg-zinc-900 border border-zinc-800 p-4 sm:p-5 shadow-xl space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <span class="text-[11px] uppercase tracking-wider font-bold text-orange-400 flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-orange-500"></span>
+                            Odometer Saat Ini
+                        </span>
+                        <div class="flex items-baseline gap-2 mt-1">
+                            <span id="dash-odometer" class="font-mono-num text-3xl sm:text-4xl font-extrabold text-white tracking-tight">14.850</span>
+                            <span class="text-sm font-bold text-zinc-400">KM</span>
+                        </div>
+                        <p id="dash-last-update" class="text-[11px] text-zinc-500 mt-0.5">Terakhir diperbarui: Hari ini</p>
+                    </div>
+
+                    <!-- Tombol Tambah Cepat & Atur Manual -->
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" onclick="quickAddOdometer(10)" class="px-3 py-2.5 rounded-xl bg-zinc-950 hover:bg-zinc-800 active:bg-orange-500 active:text-zinc-950 border border-zinc-800 font-mono-num text-xs font-bold text-orange-400 transition">
+                            +10 km
+                        </button>
+                        <button type="button" onclick="quickAddOdometer(25)" class="px-3 py-2.5 rounded-xl bg-zinc-950 hover:bg-zinc-800 active:bg-orange-500 active:text-zinc-950 border border-zinc-800 font-mono-num text-xs font-bold text-orange-400 transition">
+                            +25 km
+                        </button>
+                        <button type="button" onclick="quickAddOdometer(50)" class="px-3 py-2.5 rounded-xl bg-zinc-950 hover:bg-zinc-800 active:bg-orange-500 active:text-zinc-950 border border-zinc-800 font-mono-num text-xs font-bold text-orange-400 transition">
+                            +50 km
+                        </button>
+                        <button type="button" onclick="openOdometerModal()" class="px-3.5 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-400 text-zinc-950 font-bold text-xs flex items-center gap-1.5 shadow-md shadow-orange-500/15 transition active:scale-95">
+                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
+                            </svg>
+                            Atur Manual
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Input Custom Tambah KM Cepat -->
+                <form onsubmit="submitCustomAddKm(event)" class="flex items-center gap-2 pt-3 border-t border-zinc-800/80">
+                    <input type="number" id="input-custom-add-km" min="1" max="50000" placeholder="Tambah jarak tempuh custom (misal: 15)" class="flex-1 px-3.5 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-orange-500 focus:outline-none text-xs text-white placeholder-zinc-500">
+                    <button type="submit" class="px-3.5 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-orange-400 font-bold text-xs transition shrink-0">
+                        + Tambah KM
+                    </button>
+                </form>
+
+                <!-- Tombol Utama Export PDF & Kirim ke WhatsApp -->
+                <div class="pt-1">
+                    <button type="button" onclick="triggerWhatsAppPDFShare('full')" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-lg shadow-emerald-950/50 transition active:scale-95">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                            <polyline points="14 2 14 8 20 8"/>
+                            <line x1="16" y1="13" x2="8" y2="13"/>
+                            <line x1="16" y1="17" x2="8" y2="17"/>
+                        </svg>
+                        Buat Laporan PDF &amp; Kirim ke WhatsApp
+                    </button>
+                </div>
+            </div>
+
+            <!-- Grid Statistik Ringkasan -->
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+                <div class="rounded-2xl bg-zinc-900 border border-zinc-800 p-3">
+                    <p class="text-[11px] text-zinc-400">Total Komponen</p>
+                    <p id="stat-total-sp" class="font-mono-num text-xl font-extrabold text-white mt-1">0</p>
+                </div>
+                <button type="button" onclick="jumpToSparepartFilter('safe')" class="rounded-2xl bg-emerald-950/35 border border-emerald-500/30 p-3 text-left hover:bg-emerald-950/55 transition">
+                    <p class="text-[11px] text-emerald-300/80">Status Aman</p>
+                    <p id="stat-safe-sp" class="font-mono-num text-xl font-extrabold text-emerald-400 mt-1">0</p>
+                </button>
+                <button type="button" onclick="jumpToSparepartFilter('warning')" class="rounded-2xl bg-amber-950/35 border border-amber-500/30 p-3 text-left hover:bg-amber-950/55 transition">
+                    <p class="text-[11px] text-amber-300/80">Mendekati Ganti</p>
+                    <p id="stat-warn-sp" class="font-mono-num text-xl font-extrabold text-amber-400 mt-1">0</p>
+                </button>
+                <button type="button" onclick="jumpToSparepartFilter('danger')" class="rounded-2xl bg-red-950/35 border border-red-500/30 p-3 text-left hover:bg-red-950/55 transition">
+                    <p class="text-[11px] text-red-300/80">Wajib Ganti</p>
+                    <p id="stat-danger-sp" class="font-mono-num text-xl font-extrabold text-red-400 mt-1">0</p>
+                </button>
+                <button type="button" onclick="switchTab('reminders')" class="col-span-2 sm:col-span-1 rounded-2xl bg-zinc-900 border border-zinc-800 p-3 text-left hover:border-orange-500/40 transition">
+                    <p class="text-[11px] text-zinc-400">Pengingat Aktif</p>
+                    <p id="stat-active-rem" class="font-mono-num text-xl font-extrabold text-orange-400 mt-1">0</p>
+                </button>
+            </div>
+
+            <!-- Daftar Prioritas Mendesak -->
+            <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-sm sm:text-base font-bold text-white">Prioritas Perawatan &amp; Pengingat Terdekat</h3>
+                    <button type="button" onclick="switchTab('spareparts')" class="text-xs font-semibold text-orange-400 hover:underline">Lihat Semua</button>
+                </div>
+                <div id="dash-priority-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 2: SPAREPART ==================== -->
+        <section id="view-spareparts" class="hidden space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <h2 class="text-base sm:text-lg font-bold text-white">Daftar Sparepart Motor</h2>
+                    <p class="text-xs text-zinc-400">Pantau sisa umur komponen berdasarkan KM &amp; hari pemakaian</p>
+                </div>
+                <button type="button" onclick="openSparepartModal()" class="px-3.5 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-400 text-zinc-950 text-xs font-bold flex items-center gap-1.5 shadow-lg shadow-orange-500/15 transition active:scale-95">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M5 12h14"/>
+                        <path d="M12 5v14"/>
+                    </svg>
+                    Tambah Sparepart
+                </button>
+            </div>
+
+            <!-- Filter Kategori Status -->
+            <div class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+                <button type="button" onclick="setSpFilter('all')" data-sp-filter="all" class="sp-filter-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-orange-500 text-zinc-950 shrink-0 transition">Semua</button>
+                <button type="button" onclick="setSpFilter('danger')" data-sp-filter="danger" class="sp-filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-zinc-900 text-zinc-300 border border-zinc-800 shrink-0 transition">Wajib Ganti</button>
+                <button type="button" onclick="setSpFilter('warning')" data-sp-filter="warning" class="sp-filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-zinc-900 text-zinc-300 border border-zinc-800 shrink-0 transition">Mendekati</button>
+                <button type="button" onclick="setSpFilter('safe')" data-sp-filter="safe" class="sp-filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-zinc-900 text-zinc-300 border border-zinc-800 shrink-0 transition">Aman</button>
+            </div>
+
+            <!-- List Kartu Sparepart -->
+            <div id="spareparts-container" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </section>
+
+        <!-- ==================== TAB 3: PENGINGAT UMUM ==================== -->
+        <section id="view-reminders" class="hidden space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <h2 class="text-base sm:text-lg font-bold text-white">Pengingat Umum &amp; Administrasi</h2>
+                    <p class="text-xs text-zinc-400">Pajak STNK, SIM C, cek angin ban, servis injeksi, dan lainnya</p>
+                </div>
+                <button type="button" onclick="openReminderModal()" class="px-3.5 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-400 text-zinc-950 text-xs font-bold flex items-center gap-1.5 shadow-lg shadow-orange-500/15 transition active:scale-95">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M5 12h14"/>
+                        <path d="M12 5v14"/>
+                    </svg>
+                    Tambah Pengingat
+                </button>
+            </div>
+
+            <!-- Filter Pengingat -->
+            <div class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+                <button type="button" onclick="setRemFilter('all')" data-rem-filter="all" class="rem-filter-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-orange-500 text-zinc-950 shrink-0 transition">Semua</button>
+                <button type="button" onclick="setRemFilter('due')" data-rem-filter="due" class="rem-filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-zinc-900 text-zinc-300 border border-zinc-800 shrink-0 transition">Jatuh Tempo</button>
+                <button type="button" onclick="setRemFilter('upcoming')" data-rem-filter="upcoming" class="rem-filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-zinc-900 text-zinc-300 border border-zinc-800 shrink-0 transition">Mendatang</button>
+                <button type="button" onclick="setRemFilter('done')" data-rem-filter="done" class="rem-filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-zinc-900 text-zinc-300 border border-zinc-800 shrink-0 transition">Selesai</button>
+            </div>
+
+            <!-- List Pengingat Umum -->
+            <div id="reminders-container" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </section>
+
+        <!-- ==================== TAB 4: RIWAYAT & PENGATURAN ==================== -->
+        <section id="view-history-settings" class="hidden space-y-5">
+            <!-- Bagian A: Riwayat Servis & Biaya -->
+            <div class="space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold text-white">Riwayat Servis &amp; Penggantian</h2>
+                        <p class="text-xs text-zinc-400">Catatan lengkap servis &amp; total biaya perawatan motor</p>
+                    </div>
+                    <button type="button" onclick="openHistoryModal()" class="px-3 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-orange-400 text-xs font-bold flex items-center gap-1.5 transition">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M5 12h14"/>
+                            <path d="M12 5v14"/>
+                        </svg>
+                        Catat Manual
+                    </button>
+                </div>
+
+                <!-- Kartu Total Akumulasi Biaya -->
+                <div class="rounded-2xl bg-gradient-to-br from-zinc-900 to-zinc-950 border border-zinc-800 p-4 flex items-center justify-between gap-3">
+                    <div>
+                        <p class="text-xs text-zinc-400">Total Akumulasi Biaya Perawatan</p>
+                        <p id="total-cost-display" class="font-mono-num text-2xl font-extrabold text-orange-400 mt-0.5">Rp 0</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-xs text-zinc-400">Jumlah Catatan</p>
+                        <p id="total-history-count" class="font-mono-num text-xl font-bold text-white mt-0.5">0x</p>
+                    </div>
+                </div>
+
+                <!-- Pencarian Riwayat -->
+                <div class="relative">
+                    <input type="text" id="history-search" oninput="renderHistory()" placeholder="Cari riwayat sparepart, tanggal, atau catatan..." class="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 focus:border-orange-500 focus:outline-none text-xs text-white placeholder-zinc-500">
+                    <svg class="w-4 h-4 text-zinc-500 absolute left-3 top-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"/>
+                        <path d="m21 21-4.3-4.3"/>
+                    </svg>
+                </div>
+
+                <!-- List Riwayat -->
+                <div id="history-container" class="space-y-2.5"></div>
+            </div>
+
+            <!-- Bagian B: Pengaturan Profil Motor -->
+            <div class="rounded-2xl bg-zinc-900 border border-zinc-800 p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                        <svg class="w-4 h-4 text-orange-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="18.5" cy="17.5" r="3.5"/>
+                            <circle cx="5.5" cy="17.5" r="3.5"/>
+                            <circle cx="15" cy="5" r="1"/>
+                            <path d="M12 17.5V14l-3-3 4-3 2 3h2"/>
+                        </svg>
+                        Profil Kendaraan
+                    </h3>
+                    <button type="button" onclick="openBikeModal()" class="text-xs font-bold text-orange-400 hover:underline">Edit Profil</button>
+                </div>
+                <div class="grid grid-cols-3 gap-2.5 text-xs bg-zinc-950 p-3 rounded-xl border border-zinc-800/80">
+                    <div>
+                        <span class="text-zinc-500 block text-[11px]">Nama / Tipe Motor</span>
+                        <span id="set-bike-name" class="font-semibold text-zinc-200 mt-0.5 block truncate">-</span>
+                    </div>
+                    <div>
+                        <span class="text-zinc-500 block text-[11px]">Plat Nomor</span>
+                        <span id="set-bike-plate" class="font-mono-num font-semibold text-zinc-200 mt-0.5 block">-</span>
+                    </div>
+                    <div>
+                        <span class="text-zinc-500 block text-[11px]">Tahun</span>
+                        <span id="set-bike-year" class="font-mono-num font-semibold text-zinc-200 mt-0.5 block">-</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bagian C: Backup, Restore & Offline App -->
+            <div class="rounded-2xl bg-zinc-900 border border-zinc-800 p-4 space-y-3">
+                <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                    <svg class="w-4 h-4 text-orange-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <ellipse cx="12" cy="5" rx="9" ry="3"/>
+                        <path d="M3 5V19A9 3 0 0 0 21 19V5"/>
+                        <path d="M3 12A9 3 0 0 0 21 12"/>
+                    </svg>
+                    Backup, Restore &amp; Aplikasi Offline
+                </h3>
+                <p class="text-xs text-zinc-400 leading-relaxed">
+                    Data Anda tersimpan otomatis secara lokal di perangkat (<code class="text-orange-400">localStorage</code>). Cadangkan data secara berkala dalam format JSON atau unduh file aplikasi mandiri untuk dijalankan offline di PC/HP.
+                </p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <button type="button" onclick="exportDataJSON()" class="w-full py-2.5 px-3.5 rounded-xl bg-orange-500 hover:bg-orange-400 text-zinc-950 font-bold text-xs flex items-center justify-center gap-2 transition active:scale-95">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                            <polyline points="7 10 12 15 17 10"/>
+                            <line x1="12" x2="12" y1="15" y2="3"/>
+                        </svg>
+                        Export JSON Backup
+                    </button>
+                    <label class="w-full py-2.5 px-3.5 rounded-xl bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-zinc-200 font-bold text-xs flex items-center justify-center gap-2 cursor-pointer transition">
+                        <svg class="w-4 h-4 text-orange-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                            <polyline points="17 8 12 3 7 8"/>
+                            <line x1="12" x2="12" y1="3" y2="15"/>
+                        </svg>
+                        Import JSON Backup
+                        <input type="file" id="import-json-input" accept=".json" onchange="importDataJSON(event)" class="hidden">
+                    </label>
+                    <button type="button" onclick="downloadOfflineHTML()" class="w-full py-2.5 px-3.5 rounded-xl bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-zinc-200 font-bold text-xs flex items-center justify-center gap-2 transition">
+                        <svg class="w-4 h-4 text-orange-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect width="14" height="20" x="5" y="2" rx="2" ry="2"/>
+                            <path d="M12 18h.01"/>
+                        </svg>
+                        Download Aplikasi Offline (.html)
+                    </button>
+                    <button type="button" onclick="triggerWhatsAppPDFShare('full')" class="w-full py-2.5 px-3.5 rounded-xl bg-emerald-950/50 hover:bg-emerald-900/60 border border-emerald-500/40 text-emerald-300 font-bold text-xs flex items-center justify-center gap-2 transition">
+                        <svg class="w-4 h-4 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                            <polyline points="14 2 14 8 20 8"/>
+                        </svg>
+                        Kirim Laporan PDF ke WA
+                    </button>
+                    <button type="button" onclick="openModal('modal-install-guide')" class="sm:col-span-2 w-full py-2.5 px-3.5 rounded-xl bg-gradient-to-r from-orange-500/20 to-amber-500/15 hover:from-orange-500/30 hover:to-amber-500/25 border border-orange-500/45 text-orange-300 font-bold text-xs flex items-center justify-center gap-2 transition active:scale-95">
+                        <svg class="w-4 h-4 text-orange-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect width="14" height="20" x="5" y="2" rx="2" ry="2"/>
+                            <path d="M12 6v6"/>
+                            <path d="m9 9 3 3 3-3"/>
+                            <path d="M12 18h.01"/>
+                        </svg>
+                        Panduan Pasang &amp; Simpan di HP (Android / iOS)
+                    </button>
+                    <button type="button" onclick="confirmResetDefault()" class="sm:col-span-2 w-full py-2.5 px-3.5 rounded-xl bg-red-950/30 hover:bg-red-950/60 border border-red-500/40 text-red-300 font-bold text-xs flex items-center justify-center gap-2 transition">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                            <path d="M3 3v5h5"/>
+                        </svg>
+                        Reset Data Default
+                    </button>
+                </div>
+            </div>
+
+            <!-- Bagian D: Kartu Info Pengembang & Tentang Aplikasi -->
+            <div class="rounded-2xl bg-gradient-to-r from-orange-500/15 via-amber-500/10 to-zinc-900 border border-orange-500/40 p-4 space-y-3">
+                <div class="flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-10 h-10 rounded-xl bg-orange-500 text-zinc-950 font-extrabold text-sm flex items-center justify-center shrink-0 shadow-md">
+                            MR
+                        </div>
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-2">
+                                <h4 class="text-xs sm:text-sm font-bold text-white">MotoCare ID</h4>
+                                <span class="px-1.5 py-0.5 rounded-md bg-orange-500/20 text-orange-400 font-mono-num text-[10px] font-bold">v1.5</span>
+                            </div>
+                            <p class="text-[11px] text-zinc-300 truncate mt-0.5">Developed by <strong class="text-white">Muchamad Rizal</strong></p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="openModal('modal-about')" class="px-3.5 py-2 rounded-xl bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-orange-400 text-xs font-bold shrink-0 transition">
+                        Tentang Aplikasi
+                    </button>
+                </div>
+
+                <!-- Tautan Kontak & Sosial Media Pengembang -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-orange-500/20 text-[11px]">
+                    <a href="https://instagram.com/rzlluy" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-zinc-950/90 hover:bg-zinc-900 border border-zinc-800 hover:border-pink-500/40 text-zinc-200 transition">
+                        <span class="flex items-center gap-2 min-w-0">
+                            <svg class="w-3.5 h-3.5 text-pink-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect width="20" height="20" x="2" y="2" rx="5" ry="5"/>
+                                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
+                                <line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/>
+                            </svg>
+                            <span class="font-semibold truncate">@rzlluy</span>
+                        </span>
+                        <span class="text-[10px] text-pink-400 font-bold shrink-0">Instagram ↗</span>
+                    </a>
+                    <a href="mailto:muchamadrizalluyy@gmail.com" class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-zinc-950/90 hover:bg-zinc-900 border border-zinc-800 hover:border-orange-500/40 text-zinc-200 transition">
+                        <span class="flex items-center gap-2 min-w-0">
+                            <svg class="w-3.5 h-3.5 text-orange-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect width="20" height="16" x="2" y="4" rx="2"/>
+                                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+                            </svg>
+                            <span class="font-semibold truncate">muchamadrizalluyy@gmail.com</span>
+                        </span>
+                        <span class="text-[10px] text-orange-400 font-bold shrink-0">Email ↗</span>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Bottom Navigation Bar (4 Tab Mobile-First) -->
+    <nav class="fixed bottom-0 inset-x-0 z-30 bg-zinc-950/95 backdrop-blur-lg border-t border-zinc-800 safe-bottom">
+        <div class="max-w-4xl mx-auto grid grid-cols-4 h-16">
+            <button type="button" onclick="switchTab('dashboard')" data-nav="dashboard" class="nav-item flex flex-col items-center justify-center gap-1 text-orange-500 font-bold transition">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect width="7" height="9" x="3" y="3" rx="1"/>
+                    <rect width="7" height="5" x="14" y="3" rx="1"/>
+                    <rect width="7" height="9" x="14" y="12" rx="1"/>
+                    <rect width="7" height="5" x="3" y="16" rx="1"/>
+                </svg>
+                <span class="text-[10px] sm:text-[11px]">Ringkasan</span>
+            </button>
+            <button type="button" onclick="switchTab('spareparts')" data-nav="spareparts" class="nav-item flex flex-col items-center justify-center gap-1 text-zinc-400 hover:text-zinc-200 font-medium transition">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="3"/>
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                </svg>
+                <span class="text-[10px] sm:text-[11px]">Sparepart</span>
+            </button>
+            <button type="button" onclick="switchTab('reminders')" data-nav="reminders" class="nav-item flex flex-col items-center justify-center gap-1 text-zinc-400 hover:text-zinc-200 font-medium transition">
+                <div class="relative">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/>
+                        <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
+                    </svg>
+                    <span id="nav-due-dot" class="hidden absolute -top-0.5 -right-1 w-2.5 h-2.5 rounded-full bg-red-500 ring-2 ring-zinc-950"></span>
+                </div>
+                <span class="text-[10px] sm:text-[11px]">Pengingat</span>
+            </button>
+            <button type="button" onclick="switchTab('history-settings')" data-nav="history-settings" class="nav-item flex flex-col items-center justify-center gap-1 text-zinc-400 hover:text-zinc-200 font-medium transition">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                    <path d="M3 3v5h5"/>
+                    <path d="M12 7v5l4 2"/>
+                </svg>
+                <span class="text-[10px] sm:text-[11px]">Riwayat</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ==================== MODALS ==================== -->
+
+    <!-- Modal 1: Atur Manual Odometer -->
+    <div id="modal-odometer" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-zinc-900 border border-zinc-800 w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-bold text-white">Atur Odometer Manual</h3>
+                <button type="button" onclick="closeModal('modal-odometer')" class="p-2 rounded-xl bg-zinc-800 text-zinc-400 hover:text-white">✕</button>
+            </div>
+            <form onsubmit="saveOdometerManual(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-medium text-zinc-400 mb-1.5">Angka Odometer Terbaru (KM)</label>
+                    <input type="number" id="modal-odo-input" required min="0" class="w-full px-4 py-3.5 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-orange-500 focus:outline-none font-mono-num text-2xl font-bold text-white">
+                    <p class="text-[11px] text-zinc-500 mt-1.5">Odometer saat ini: <span id="modal-odo-prev" class="font-mono-num text-orange-400">0</span> KM</p>
+                </div>
+                <div class="flex gap-2.5 pt-1">
+                    <button type="button" onclick="closeModal('modal-odometer')" class="flex-1 py-3 rounded-xl bg-zinc-800 text-zinc-300 font-semibold text-xs">Batal</button>
+                    <button type="submit" class="flex-1 py-3 rounded-xl bg-orange-500 hover:bg-orange-400 text-zinc-950 font-bold text-xs">Simpan KM</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal 2: Tambah / Edit Sparepart (dengan 12 Preset) -->
+    <div id="modal-sparepart" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto">
+        <div class="bg-zinc-900 border border-zinc-800 w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4 my-auto">
+            <div class="flex items-center justify-between">
+                <h3 id="modal-sp-heading" class="text-base font-bold text-white">Tambah Sparepart</h3>
+                <button type="button" onclick="closeModal('modal-sparepart')" class="p-2 rounded-xl bg-zinc-800 text-zinc-400 hover:text-white">✕</button>
+            </div>
+
+            <!-- Pilihan Preset Cepat -->
+            <div id="sp-preset-wrapper">
+                <label class="block text-xs font-medium text-orange-400 mb-1">Pilih Preset Sparepart (Otomatis Isi Interval)</label>
+                <select id="sp-preset-select" onchange="applySparepartPreset(this.value)" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-orange-500 focus:outline-none text-xs text-white">
+                    <option value="">-- Input Custom / Pilih Preset Motor --</option>
+                </select>
+            </div>
+
+            <form onsubmit="saveSparepart(event)" class="space-y-3">
+                <input type="hidden" id="sp-form-id">
+                <div class="grid grid-cols-3 gap-2.5">
+                    <div class="col-span-2">
+                        <label class="block text-xs font-medium text-zinc-300 mb-1">Nama Komponen *</label>
+                        <input type="text" id="sp-form-name" required placeholder="Misal: Oli Mesin" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-orange-500 focus:outline-none text-xs text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-zinc-300 mb-1">Kategori</label>
+                        <select id="sp-form-cat" class="w-full px-2.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-orange-500 focus:outline-none text-xs text-white">
+                            <option value="Mesin">Mesin</option>
+                            <option value="CVT / Transmisi">CVT / Rantai</option>
+                            <option value="Pengereman">Rem</option>
+                            <option value="Kaki-Kaki & Ban">Ban / Kaki</option>
+                            <option value="Kelistrikan">Kelistrikan</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-xs font-medium text-zinc-300 mb-1">KM Terakhir Ganti *</label>
+                        <input type="number" id="sp-form-last-km" required min="0" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-orange-500 focus:outline-none font-mono-num text-xs text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-zinc-300 mb-1">Interval Ganti (KM) *</label>
+                        <input type="number" id="sp-form-int-km" required min="100" placeholder="2000" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-orange-500 focus:outline-none font-mono-num text-xs text-white">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-xs font-medium text-zinc-300 mb-1">Tgl Terakhir Ganti *</label>
+                        <input type="date" id="sp-form-last-date" required class="w-full px-3 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-orange-500 focus:outline-none text-xs text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-zinc-300 mb-1">Interval Hari (Opsional)</label>
+                        <input type="number" id="sp-form-int-days" min="0" placeholder="60" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-orange-500 focus:outline-none font-mono-num text-xs text-white">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-zinc-300 mb-1">Catatan / Merk / Spesifikasi</label>
+                    <input type="text" id="sp-form-notes" placeholder="Misal: Yamalube Super Matic 10W-40" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-orange-500 focus:outline-none text-xs text-white">
+                </div>
+                <div class="flex gap-2.5 pt-2">
+                    <button type="button" onclick="closeModal('modal-sparepart')" class="flex-1 py-3 rounded-xl bg-zinc-800 text-zinc-300 font-semibold text-xs">Batal</button>
+                    <button type="submit" class="flex-1 py-3 rounded-xl bg-orange-500 hover:bg-orange-400 text-zinc-950 font-bold text-xs">Simpan Sparepart</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal 3: Konfirmasi Sudah Diganti (Reset 1-Klik + Riwayat) -->
+    <div id="modal-replace" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-zinc-900 border border-zinc-800 w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-bold text-white">Konfirmasi Penggantian</h3>
+                <button type="button" onclick="closeModal('modal-replace')" class="p-2 rounded-xl bg-zinc-800 text-zinc-400 hover:text-white">✕</button>
+            </div>
+            <p class="text-xs text-zinc-300 leading-relaxed">
+                Komponen <strong id="rep-name" class="text-orange-400"></strong> akan di-reset ke odometer terbaru dan otomatis tercatat ke <strong>Riwayat Servis</strong>.
+            </p>
+            <form onsubmit="submitReplaceSparepart(event)" class="space-y-3">
+                <input type="hidden" id="rep-id">
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-xs font-medium text-zinc-300 mb-1">KM Saat Diganti</label>
+                        <input type="number" id="rep-km" required min="0" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 font-mono-num text-xs text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-zinc-300 mb-1">Tanggal Ganti</label>
+                        <input type="date" id="rep-date" required class="w-full px-3 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-xs text-white">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-zinc-300 mb-1">Biaya Penggantian (Rp - Opsional)</label>
+                    <input type="number" id="rep-cost" min="0" step="1000" placeholder="Misal: 65000" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 font-mono-num text-xs text-white">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-zinc-300 mb-1">Catatan Bengkel / Merk Baru</label>
+                    <input type="text" id="rep-notes" placeholder="Misal: Ganti di bengkel + cek baut pembuangan" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-xs text-white">
+                </div>
+                <div class="flex gap-2.5 pt-2">
+                    <button type="button" onclick="closeModal('modal-replace')" class="flex-1 py-3 rounded-xl bg-zinc-800 text-zinc-300 font-semibold text-xs">Batal</button>
+                    <button type="submit" class="flex-1 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-xs">Reset &amp; Simpan Riwayat</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal 4: Tambah / Edit Pengingat Umum -->
+    <div id="modal-reminder" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-zinc-900 border border-zinc-800 w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 id="modal-rem-heading" class="text-base font-bold text-white">Tambah Pengingat Baru</h3>
+                <button type="button" onclick="closeModal('modal-reminder')" class="p-2 rounded-xl bg-zinc-800 text-zinc-400 hover:text-white">✕</button>
+            </div>
+            <form onsubmit="saveReminder(event)" class="space-y-3">
+                <input type="hidden" id="rem-form-id">
+                <div>
+                    <label class="block text-xs font-medium text-zinc-300 mb-1">Judul Pengingat *</label>
+                    <input type="text" id="rem-form-title" required placeholder="Misal: Pajak Tahunan STNK Motor" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-orange-500 focus:outline-none text-xs text-white">
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-xs font-medium text-zinc-300 mb-1">Kategori</label>
+                        <select id="rem-form-cat" class="w-full px-3 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-xs text-white">
+                            <option value="Pajak &amp; Surat">Pajak &amp; Surat (STNK/SIM)</option>
+                            <option value="Servis &amp; Perawatan">Servis &amp; Perawatan</option>
+                            <option value="Pengecekan Rutin">Pengecekan Rutin</option>
+                            <option value="Lainnya">Lainnya</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-zinc-300 mb-1">Pengulangan</label>
+                        <select id="rem-form-repeat" class="w-full px-3 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-xs text-white">
+                            <option value="none">Sekali saja</option>
+                            <option value="daily">Harian</option>
+                            <option value="weekly">Mingguan</option>
+                            <option value="monthly">Bulanan</option>
+                            <option value="yearly">Tahunan</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-xs font-medium text-zinc-300 mb-1">Tanggal Jatuh Tempo *</label>
+                        <input type="date" id="rem-form-date" required class="w-full px-3 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-xs text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-zinc-300 mb-1">Jam Pengingat</label>
+                        <input type="time" id="rem-form-time" value="09:00" class="w-full px-3 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-xs text-white">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-zinc-300 mb-1">Catatan</label>
+                    <input type="text" id="rem-form-notes" placeholder="Misal: Siapkan KTP asli &amp; STNK" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-xs text-white">
+                </div>
+                <div class="flex gap-2.5 pt-2">
+                    <button type="button" onclick="closeModal('modal-reminder')" class="flex-1 py-3 rounded-xl bg-zinc-800 text-zinc-300 font-semibold text-xs">Batal</button>
+                    <button type="submit" class="flex-1 py-3 rounded-xl bg-orange-500 hover:bg-orange-400 text-zinc-950 font-bold text-xs">Simpan Pengingat</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal 5: Catat Riwayat Servis Manual -->
+    <div id="modal-history" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-zinc-900 border border-zinc-800 w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-bold text-white">Catat Riwayat Servis</h3>
+                <button type="button" onclick="closeModal('modal-history')" class="p-2 rounded-xl bg-zinc-800 text-zinc-400 hover:text-white">✕</button>
+            </div>
+            <form onsubmit="saveManualHistory(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-medium text-zinc-300 mb-1">Item / Pekerjaan Servis *</label>
+                    <input type="text" id="hist-form-item" required placeholder="Misal: Servis Injeksi &amp; Throttle Body" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-xs text-white">
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-xs font-medium text-zinc-300 mb-1">Tanggal *</label>
+                        <input type="date" id="hist-form-date" required class="w-full px-3 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-xs text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-zinc-300 mb-1">Odometer (KM) *</label>
+                        <input type="number" id="hist-form-km" required min="0" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 font-mono-num text-xs text-white">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-zinc-300 mb-1">Biaya (Rp)</label>
+                    <input type="number" id="hist-form-cost" min="0" step="1000" placeholder="0" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 font-mono-num text-xs text-white">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-zinc-300 mb-1">Catatan</label>
+                    <input type="text" id="hist-form-notes" placeholder="Keterangan tambahan" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-xs text-white">
+                </div>
+                <div class="flex gap-2.5 pt-2">
+                    <button type="button" onclick="closeModal('modal-history')" class="flex-1 py-3 rounded-xl bg-zinc-800 text-zinc-300 font-semibold text-xs">Batal</button>
+                    <button type="submit" class="flex-1 py-3 rounded-xl bg-orange-500 hover:bg-orange-400 text-zinc-950 font-bold text-xs">Simpan Riwayat</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal 6: Profil Motor -->
+    <div id="modal-bike" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-zinc-900 border border-zinc-800 w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-bold text-white">Profil Kendaraan</h3>
+                <button type="button" onclick="closeModal('modal-bike')" class="p-2 rounded-xl bg-zinc-800 text-zinc-400 hover:text-white">✕</button>
+            </div>
+            <form onsubmit="saveBikeProfile(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-medium text-zinc-300 mb-1">Nama / Tipe Motor *</label>
+                    <input type="text" id="bike-form-name" required placeholder="Misal: Honda Vario 160 / Yamaha NMAX" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-xs text-white">
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-xs font-medium text-zinc-300 mb-1">Plat Nomor</label>
+                        <input type="text" id="bike-form-plate" placeholder="H 4567 AB" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 font-mono-num uppercase text-xs text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-zinc-300 mb-1">Tahun Pembuatan</label>
+                        <input type="number" id="bike-form-year" min="1980" max="2035" placeholder="2023" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 font-mono-num text-xs text-white">
+                    </div>
+                </div>
+                <div class="flex gap-2.5 pt-2">
+                    <button type="button" onclick="closeModal('modal-bike')" class="flex-1 py-3 rounded-xl bg-zinc-800 text-zinc-300 font-semibold text-xs">Batal</button>
+                    <button type="submit" class="flex-1 py-3 rounded-xl bg-orange-500 hover:bg-orange-400 text-zinc-950 font-bold text-xs">Simpan Profil</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal 7: Konfirmasi Kustom (Pengganti confirm()) -->
+    <div id="modal-confirm" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-zinc-900 border border-zinc-800 w-full max-w-sm rounded-3xl p-5 space-y-4">
+            <h3 id="confirm-heading" class="text-base font-bold text-white">Konfirmasi</h3>
+            <p id="confirm-body" class="text-xs text-zinc-300 leading-relaxed"></p>
+            <div class="flex gap-2.5 pt-1">
+                <button type="button" onclick="closeModal('modal-confirm')" class="flex-1 py-2.5 rounded-xl bg-zinc-800 text-zinc-300 font-semibold text-xs">Batal</button>
+                <button type="button" id="confirm-action-btn" class="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-xs">Ya, Lanjutkan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 8: Tentang Aplikasi (About) -->
+    <div id="modal-about" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto">
+        <div class="bg-zinc-900 border border-zinc-800 w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4 my-auto shadow-2xl">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-500 to-amber-500 flex items-center justify-center text-zinc-950 shadow-lg shadow-orange-500/20">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h3 class="text-base font-extrabold text-white tracking-tight">MotoCare <span class="text-orange-500">ID</span></h3>
+                            <span class="px-2 py-0.5 rounded-full bg-orange-500/15 border border-orange-500/40 text-orange-400 font-mono-num text-[10px] font-bold">v1.5</span>
+                        </div>
+                        <p class="text-[11px] text-zinc-400">Ultra-Reliable Motorcycle Maintenance Tracker</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeModal('modal-about')" class="p-2 rounded-xl bg-zinc-800 text-zinc-400 hover:text-white">✕</button>
+            </div>
+
+            <!-- Developer Card -->
+            <div class="rounded-2xl bg-gradient-to-r from-orange-500/15 via-amber-500/10 to-zinc-950 border border-orange-500/40 p-3.5 space-y-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-full bg-gradient-to-br from-orange-500 to-amber-500 flex items-center justify-center text-zinc-950 font-extrabold text-sm shrink-0 shadow-md">
+                        MR
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <span class="text-[10px] uppercase tracking-wider font-bold text-orange-400 block">Developed by</span>
+                        <h4 class="text-sm font-extrabold text-white truncate">Muchamad Rizal</h4>
+                        <p class="text-[11px] text-zinc-400">Software Developer &amp; Automotive Enthusiast</p>
+                    </div>
+                </div>
+
+                <!-- Kontak Instagram & Email Pengembang -->
+                <div class="space-y-2 pt-2.5 border-t border-orange-500/20 text-xs">
+                    <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-zinc-950/90 border border-zinc-800">
+                        <a href="https://instagram.com/rzlluy" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 min-w-0 text-zinc-200 hover:text-pink-400 transition">
+                            <svg class="w-4 h-4 text-pink-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect width="20" height="20" x="2" y="2" rx="5" ry="5"/>
+                                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
+                                <line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/>
+                            </svg>
+                            <span class="font-semibold truncate">@rzlluy</span>
+                        </a>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button type="button" onclick="copyDeveloperText('@rzlluy', 'Username Instagram')" class="px-2 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-[10px] font-bold text-zinc-300 transition">
+                                Salin
+                            </button>
+                            <a href="https://instagram.com/rzlluy" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded-lg bg-pink-500/15 hover:bg-pink-500/25 border border-pink-500/40 text-[10px] font-bold text-pink-300 transition">
+                                Buka ↗
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-zinc-950/90 border border-zinc-800">
+                        <a href="mailto:muchamadrizalluyy@gmail.com" class="flex items-center gap-2 min-w-0 text-zinc-200 hover:text-orange-400 transition">
+                            <svg class="w-4 h-4 text-orange-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect width="20" height="16" x="2" y="4" rx="2"/>
+                                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+                            </svg>
+                            <span class="font-semibold truncate text-[11px]">muchamadrizalluyy@gmail.com</span>
+                        </a>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button type="button" onclick="copyDeveloperText('muchamadrizalluyy@gmail.com', 'Email')" class="px-2 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-[10px] font-bold text-zinc-300 transition">
+                                Salin
+                            </button>
+                            <a href="mailto:muchamadrizalluyy@gmail.com" class="px-2 py-1 rounded-lg bg-orange-500/15 hover:bg-orange-500/25 border border-orange-500/40 text-[10px] font-bold text-orange-300 transition">
+                                Kirim ↗
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Daftar Fitur Utama -->
+            <div class="space-y-2.5 text-xs text-zinc-300 leading-relaxed">
+                <p>
+                    <strong class="text-white">MotoCare ID</strong> membantu pengendara memantau jadwal penggantian sparepart motor berdasarkan kilometer dan waktu pemakaian, sekaligus mencatat riwayat servis dan biaya secara praktis.
+                </p>
+                <div class="rounded-xl bg-zinc-950 border border-zinc-800 p-3 space-y-1.5">
+                    <p class="text-[11px] font-bold text-orange-400 uppercase tracking-wider">Fitur Utama</p>
+                    <ul class="space-y-1 text-[11px] text-zinc-300 list-disc list-inside">
+                        <li>Update odometer cepat (+10, +25, +50 km) &amp; input custom</li>
+                        <li>12 preset sparepart motor dengan indikator status otomatis</li>
+                        <li>Reset 1-klik "Sudah Diganti" yang langsung tercatat ke riwayat</li>
+                        <li>Pengingat umum berulang + kirim WhatsApp &amp; ekspor Kalender (.ics)</li>
+                        <li>Backup/Restore JSON serta mode aplikasi offline lintas perangkat</li>
+                    </ul>
+                </div>
+
+                <!-- Catatan Privasi Lokal -->
+                <div class="rounded-xl bg-emerald-950/30 border border-emerald-500/30 p-3 text-[11px] text-emerald-200/90 leading-relaxed">
+                    <strong>Privasi Penyimpanan Lokal:</strong> Seluruh data kendaraan, odometer, dan riwayat servis disimpan 100% secara lokal di perangkat Anda (<code class="text-emerald-300">localStorage</code>) tanpa dikirim ke server pihak ketiga.
+                </div>
+            </div>
+
+            <p class="text-center text-[11px] text-zinc-400 pt-1">
+                Crafted with ❤️ by <strong class="text-white">Muchamad Rizal</strong> (<a href="https://instagram.com/rzlluy" target="_blank" rel="noopener noreferrer" class="text-orange-400 hover:underline">@rzlluy</a>)
+            </p>
+
+            <div class="grid grid-cols-2 gap-2 pt-1">
+                <button type="button" onclick="closeModal('modal-about'); openModal('modal-install-guide');" class="w-full py-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-orange-400 font-bold text-xs transition active:scale-95">
+                    Pasang di HP
+                </button>
+                <button type="button" onclick="closeModal('modal-about')" class="w-full py-3 rounded-xl bg-orange-500 hover:bg-orange-400 text-zinc-950 font-bold text-xs transition active:scale-95">
+                    Tutup
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 8B: Panduan Pasang & Simpan di HP (Android, iOS & Desktop) -->
+    <div id="modal-install-guide" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto">
+        <div class="bg-zinc-900 border border-zinc-800 w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-5 space-y-4 my-auto shadow-2xl">
+            <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-500 to-amber-500 flex items-center justify-center text-zinc-950 shadow-lg shadow-orange-500/20 shrink-0">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                            <rect width="14" height="20" x="5" y="2" rx="2" ry="2"/>
+                            <path d="M12 6v6"/>
+                            <path d="m9 9 3 3 3-3"/>
+                            <path d="M12 18h.01"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-extrabold text-white">Pasang &amp; Simpan di HP</h3>
+                        <p class="text-[11px] text-zinc-400">Agar aplikasi berjalan lancar, data tersimpan, &amp; fitur aktif penuh</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeModal('modal-install-guide')" class="p-2 rounded-xl bg-zinc-800 text-zinc-400 hover:text-white">✕</button>
+            </div>
+
+            <!-- Poin 1: Kenapa content:// atau file:// bisa membatasi penyimpanan/PWA -->
+            <div class="rounded-2xl bg-amber-950/35 border border-amber-500/40 p-3.5 space-y-1.5 text-xs text-amber-100/95 leading-relaxed">
+                <p class="font-bold text-amber-300 flex items-center gap-1.5">
+                    <span>1. Kenapa Membuka File Langsung (<code class="font-mono-num text-[11px] text-amber-200">content://</code> atau <code class="font-mono-num text-[11px] text-amber-200">file://</code>) Perlu Diperhatikan?</span>
+                </p>
+                <p class="text-[11px] text-amber-200/90">
+                    Di Android Chrome atau WebView bawaan pengelola file, membuka file HTML langsung lewat <code class="font-mono-num">content://</code> atau <code class="font-mono-num">file://</code> kadang membatasi prompt instalasi PWA atau memisahkan ruang <code class="font-mono-num">localStorage</code> antar-pembuka file. Untuk hasil paling stabil, buka lewat link preview / server lokal / hosting (<code class="font-mono-num">http://</code> atau <code class="font-mono-num">https://</code>), dan gunakan fitur <strong>Export JSON</strong> saat pindah browser atau perangkat.
+                </p>
+            </div>
+
+            <!-- Poin 2 & 3: Langkah Android Chrome & iOS Safari -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div class="rounded-2xl bg-zinc-950 border border-zinc-800 p-3.5 space-y-2">
+                    <h4 class="font-bold text-orange-400 text-xs">2. Langkah di Android (Chrome)</h4>
+                    <ol class="list-decimal list-inside space-y-1.5 text-[11px] text-zinc-300 leading-relaxed">
+                        <li>Buka aplikasi di <strong>Google Chrome</strong> (disarankan lewat link <code class="text-orange-300">https://</code> atau server lokal agar PWA &amp; penyimpanan optimal).</li>
+                        <li>Ketuk ikon <strong>titik tiga (⋮)</strong> di pojok kanan atas.</li>
+                        <li>Pilih <strong>Add to Home screen</strong> atau <strong>Install app</strong>, lalu ketuk <strong>Install / Add</strong>.</li>
+                        <li>Buka ikon <strong>MotoCare ID</strong> dari layar utama HP.</li>
+                    </ol>
+                </div>
+
+                <div class="rounded-2xl bg-zinc-950 border border-zinc-800 p-3.5 space-y-2">
+                    <h4 class="font-bold text-emerald-400 text-xs">3. Langkah di iOS (iPhone / iPad Safari)</h4>
+                    <ol class="list-decimal list-inside space-y-1.5 text-[11px] text-zinc-300 leading-relaxed">
+                        <li>Buka halaman aplikasi menggunakan browser <strong>Safari</strong>.</li>
+                        <li>Ketuk ikon <strong>Share</strong> (kotak dengan panah ke atas) di bagian bawah atau atas layar.</li>
+                        <li>Gulir ke bawah lalu pilih <strong>Add to Home Screen</strong>.</li>
+                        <li>Ketuk <strong>Add</strong> di pojok kanan atas untuk menyimpan shortcut aplikasi.</li>
+                    </ol>
+                </div>
+            </div>
+
+            <!-- Poin 4: Workflow Backup & Restore JSON -->
+            <div class="rounded-2xl bg-emerald-950/30 border border-emerald-500/35 p-3.5 space-y-1.5 text-xs text-emerald-100 leading-relaxed">
+                <p class="font-bold text-emerald-300">4. Amankan Data dengan Export / Import JSON</p>
+                <p class="text-[11px] text-emerald-200/90">
+                    Sebelum mengganti browser, membersihkan data situs, atau berpindah dari HP ke laptop/HP baru, buka tab <strong>Riwayat</strong> lalu tekan <strong>Export JSON Backup</strong>. Di perangkat/browser tujuan, cukup tekan <strong>Import JSON Backup</strong> untuk mengembalikan odometer, sparepart, pengingat, dan riwayat biaya secara utuh.
+                </p>
+            </div>
+
+            <!-- Tombol Cepat Unduh Offline HTML & Tutup -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                <button type="button" onclick="downloadOfflineHTML()" class="w-full py-3 px-3.5 rounded-xl bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-orange-400 font-bold text-xs flex items-center justify-center gap-2 transition">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                        <polyline points="7 10 12 15 17 10"/>
+                        <line x1="12" x2="12" y1="15" y2="3"/>
+                    </svg>
+                    Unduh File Offline (.html)
+                </button>
+                <button type="button" onclick="closeModal('modal-install-guide')" class="w-full py-3 px-3.5 rounded-xl bg-orange-500 hover:bg-orange-400 text-zinc-950 font-extrabold text-xs transition active:scale-95">
+                    Mengerti &amp; Tutup
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 9: Kirim File PDF & Laporan ke WhatsApp -->
+    <div id="modal-wa-pdf" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto">
+        <div class="bg-zinc-900 border border-zinc-800 w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4 my-auto shadow-2xl">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                            <polyline points="14 2 14 8 20 8"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-white">Kirim PDF ke WhatsApp</h3>
+                        <p id="wa-pdf-filename" class="text-[11px] font-mono-num text-emerald-400 truncate max-w-[230px]">Laporan-MotoCare-ID.pdf</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeModal('modal-wa-pdf')" class="p-2 rounded-xl bg-zinc-800 text-zinc-400 hover:text-white">✕</button>
+            </div>
+
+            <!-- Info Status File PDF -->
+            <div id="wa-pdf-status-box" class="rounded-2xl bg-emerald-950/35 border border-emerald-500/35 p-3 text-[11px] text-emerald-200 leading-relaxed space-y-1">
+                <p class="font-bold text-emerald-300">✓ File PDF Berhasil Dibuat &amp; Siap Dikirim!</p>
+                <p id="wa-pdf-hint">Di HP (Android/iOS), tekan <strong>Bagikan File PDF Langsung</strong> untuk melampirkan file PDF otomatis ke WhatsApp. Di PC/Laptop, file PDF sudah terunduh ke folder <em>Downloads</em> agar siap Anda lampirkan di WhatsApp Web/Desktop.</p>
+            </div>
+
+            <!-- Nomor WhatsApp Tujuan (Opsional) -->
+            <div>
+                <label class="block text-xs font-medium text-zinc-300 mb-1">Nomor WhatsApp Tujuan (Opsional)</label>
+                <input type="tel" id="wa-target-phone" placeholder="Contoh: 081234567890 (kosongkan untuk pilih kontak)" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-emerald-500 focus:outline-none font-mono-num text-xs text-white placeholder-zinc-500">
+            </div>
+
+            <!-- Pratinjau Teks Ringkasan WA -->
+            <div>
+                <div class="flex items-center justify-between mb-1">
+                    <label class="text-xs font-medium text-zinc-300">Teks Pengantar WhatsApp</label>
+                    <button type="button" onclick="copyWAPreviewText()" class="text-[11px] font-bold text-orange-400 hover:underline">Salin Teks</button>
+                </div>
+                <textarea id="wa-preview-text" rows="5" class="w-full px-3 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-emerald-500 focus:outline-none text-[11px] text-zinc-200 leading-relaxed"></textarea>
+            </div>
+
+            <!-- Tombol Aksi Pengiriman -->
+            <div class="space-y-2 pt-1">
+                <button type="button" id="btn-native-share-pdf" onclick="executeNativeFileShare()" class="w-full py-3 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 text-zinc-950 font-extrabold text-xs flex items-center justify-center gap-2 shadow-lg transition active:scale-95">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="18" cy="5" r="3"/>
+                        <circle cx="6" cy="12" r="3"/>
+                        <circle cx="18" cy="19" r="3"/>
+                        <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
+                        <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+                    </svg>
+                    Bagikan File PDF Langsung (Android / iOS)
+                </button>
+
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" onclick="downloadCurrentGeneratedPDF()" class="py-2.5 px-3 rounded-xl bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-zinc-200 font-bold text-xs flex items-center justify-center gap-1.5 transition">
+                        <svg class="w-3.5 h-3.5 text-orange-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                            <polyline points="7 10 12 15 17 10"/>
+                            <line x1="12" x2="12" y1="15" y2="3"/>
+                        </svg>
+                        Unduh PDF
+                    </button>
+                    <button type="button" onclick="openWhatsAppWithText()" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition active:scale-95">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+                        </svg>
+                        Buka WhatsApp
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== DATA PRESET & DEFAULT ====================
+        const STORAGE_KEY = 'motocare_id_v1_3_storage';
+
+        const SPAREPART_PRESETS = [
+            { name: 'Oli Mesin', category: 'Mesin', intervalKm: 2000, intervalDays: 60, notes: 'Ganti rutin tiap 2.000 km / 2 bulan' },
+            { name: 'Oli Gardan', category: 'CVT / Transmisi', intervalKm: 6000, intervalDays: 180, notes: 'Oli transmisi motor matic (tiap 3x ganti oli mesin)' },
+            { name: 'Kampas Rem Depan', category: 'Pengereman', intervalKm: 12000, intervalDays: 365, notes: 'Cek ketebalan kampas cakram depan' },
+            { name: 'Kampas Rem Belakang', category: 'Pengereman', intervalKm: 15000, intervalDays: 365, notes: 'Cek kampas tromol / cakram belakang' },
+            { name: 'V-Belt & Roller', category: 'CVT / Transmisi', intervalKm: 20000, intervalDays: 730, notes: 'Cek keretakan V-Belt & keausan roller CVT' },
+            { name: 'Filter Udara', category: 'Mesin', intervalKm: 10000, intervalDays: 300, notes: 'Tipe viscous element jangan disemprot angin' },
+            { name: 'Busi', category: 'Mesin', intervalKm: 8000, intervalDays: 240, notes: 'Cek celah elektroda busi standar / iridium' },
+            { name: 'Ban Depan', category: 'Kaki-Kaki & Ban', intervalKm: 20000, intervalDays: 730, notes: 'Periksa batas indikator keausan ban (TWI)' },
+            { name: 'Ban Belakang', category: 'Kaki-Kaki & Ban', intervalKm: 15000, intervalDays: 540, notes: 'Cek alur tapak ban & tekanan angin' },
+            { name: 'Aki / Battery', category: 'Kelistrikan', intervalKm: 25000, intervalDays: 730, notes: 'Cek tegangan aki minimal 12.4V' },
+            { name: 'Minyak Rem', category: 'Pengereman', intervalKm: 20000, intervalDays: 730, notes: 'Kuras minyak rem DOT 3 / DOT 4 berkala' },
+            { name: 'Rantai / Gear Set', category: 'CVT / Transmisi', intervalKm: 18000, intervalDays: 540, notes: 'Lumasi rantai berkala & cek ketajaman gir' }
+        ];
+
+        function getDateOffsetStr(daysOffset = 0) {
+            const d = new Date();
+            d.setDate(d.getDate() + daysOffset);
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${y}-${m}-${day}`;
+        }
+
+        const DEFAULT_STATE = {
+            bike: {
+                name: 'Honda Vario 160',
+                plate: 'H 4567 AB',
+                year: '2023',
+                odometer: 14850,
+                lastUpdated: getDateOffsetStr(0)
+            },
+            spareparts: [
+                {
+                    id: 'sp_default_1',
+                    name: 'Oli Mesin',
+                    category: 'Mesin',
+                    lastKm: 13100,
+                    intervalKm: 2000,
+                    lastDate: getDateOffsetStr(-48),
+                    intervalDays: 60,
+                    notes: 'MPX2 / Yamalube Super Matic 10W-40'
+                },
+                {
+                    id: 'sp_default_2',
+                    name: 'Oli Gardan',
+                    category: 'CVT / Transmisi',
+                    lastKm: 9000,
+                    intervalKm: 6000,
+                    lastDate: getDateOffsetStr(-135),
+                    intervalDays: 180,
+                    notes: 'Oli transmisi matic 120ml'
+                },
+                {
+                    id: 'sp_default_3',
+                    name: 'Kampas Rem Depan',
+                    category: 'Pengereman',
+                    lastKm: 2500,
+                    intervalKm: 12000,
+                    lastDate: getDateOffsetStr(-260),
+                    intervalDays: 365,
+                    notes: 'Original AHM / YGP'
+                },
+                {
+                    id: 'sp_default_4',
+                    name: 'V-Belt & Roller',
+                    category: 'CVT / Transmisi',
+                    lastKm: 0,
+                    intervalKm: 20000,
+                    lastDate: getDateOffsetStr(-380),
+                    intervalDays: 730,
+                    notes: 'Paket CVT set + gemuk CVT'
+                }
+            ],
+            reminders: [
+                {
+                    id: 'rem_default_1',
+                    title: 'Pajak Tahunan STNK Motor',
+                    category: 'Pajak & Surat',
+                    dueDate: getDateOffsetStr(4),
+                    dueTime: '09:00',
+                    repeat: 'yearly',
+                    notes: 'Siapkan KTP asli & STNK via Samsat Digital / Gerai',
+                    completed: false
+                },
+                {
+                    id: 'rem_default_2',
+                    title: 'Cek Tekanan Angin Ban',
+                    category: 'Pengecekan Rutin',
+                    dueDate: getDateOffsetStr(0),
+                    dueTime: '08:00',
+                    repeat: 'weekly',
+                    notes: 'Depan 29 psi, Belakang 33 psi',
+                    completed: false
+                },
+                {
+                    id: 'rem_default_3',
+                    title: 'Servis Injeksi & Throttle Body',
+                    category: 'Servis & Perawatan',
+                    dueDate: getDateOffsetStr(25),
+                    dueTime: '10:00',
+                    repeat: 'none',
+                    notes: 'Bersihkan throttle body & cek filter udara',
+                    completed: false
+                },
+                {
+                    id: 'rem_default_4',
+                    title: 'Perpanjangan SIM C',
+                    category: 'Pajak & Surat',
+                    dueDate: getDateOffsetStr(120),
+                    dueTime: '08:30',
+                    repeat: 'none',
+                    notes: 'Siapkan surat sehat & tes psikologi',
+                    completed: false
+                }
+            ],
+            history: [
+                {
+                    id: 'hist_default_1',
+                    item: 'Oli Mesin',
+                    date: getDateOffsetStr(-48),
+                    km: 13100,
+                    cost: 65000,
+                    notes: 'Ganti oli rutin + cek busi'
+                }
+            ]
+        };
+
+        let appState = loadAppState();
+        let activeTab = 'dashboard';
+        let activeSpFilter = 'all';
+        let activeRemFilter = 'all';
+
+        function loadAppState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (!saved) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+                const parsed = JSON.parse(saved);
+                return {
+                    bike: { ...DEFAULT_STATE.bike, ...(parsed.bike || {}) },
+                    spareparts: Array.isArray(parsed.spareparts) ? parsed.spareparts : DEFAULT_STATE.spareparts,
+                    reminders: Array.isArray(parsed.reminders) ? parsed.reminders : DEFAULT_STATE.reminders,
+                    history: Array.isArray(parsed.history) ? parsed.history : DEFAULT_STATE.history
+                };
+            } catch (err) {
+                return JSON.parse(JSON.stringify(DEFAULT_STATE));
+            }
+        }
+
+        function saveAppState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            } catch (err) {
+                showToast('Gagal menyimpan ke penyimpanan lokal browser.', 'error');
+            }
+        }
+
+        // ==================== HELPER FORMAT & TANGGAL ====================
+        function formatNum(n) {
+            return new Intl.NumberFormat('id-ID').format(Number(n) || 0);
+        }
+
+        function formatRp(n) {
+            return 'Rp ' + new Intl.NumberFormat('id-ID').format(Number(n) || 0);
+        }
+
+        function formatIndoDate(dateStr) {
+            if (!dateStr) return '-';
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+            const parts = String(dateStr).split('-');
+            if (parts.length !== 3) return dateStr;
+            const mIdx = parseInt(parts[1], 10) - 1;
+            return `${parseInt(parts[2], 10)} ${months[mIdx] || parts[1]} ${parts[0]}`;
+        }
+
+        function calcDaysDiff(startStr, endStr) {
+            const d1 = new Date(startStr + 'T00:00:00');
+            const d2 = new Date(endStr + 'T00:00:00');
+            if (isNaN(d1.getTime()) || isNaN(d2.getTime())) return 0;
+            return Math.round((d2 - d1) / 86400000);
+        }
+
+        function escapeHTML(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function showToast(msg, type = 'success') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const div = document.createElement('div');
+            const styles = {
+                success: 'bg-emerald-950/95 border-emerald-500/60 text-emerald-200',
+                warning: 'bg-amber-950/95 border-amber-500/60 text-amber-200',
+                error: 'bg-red-950/95 border-red-500/60 text-red-200'
+            };
+            div.className = `pointer-events-auto px-4 py-2.5 rounded-2xl border shadow-2xl backdrop-blur-md text-xs font-semibold flex items-center gap-2 transition-all duration-300 ${styles[type] || styles.success}`;
+            div.innerHTML = `<span class="w-2 h-2 rounded-full bg-current shrink-0"></span><span>${escapeHTML(msg)}</span>`;
+            container.appendChild(div);
+            setTimeout(() => {
+                div.style.opacity = '0';
+                div.style.transform = 'translateY(-6px)';
+                setTimeout(() => div.remove(), 300);
+            }, 3000);
+        }
+
+        // ==================== EVALUASI STATUS SPAREPART ====================
+        function evaluateSparepartStatus(sp) {
+            const currentOdo = Number(appState.bike.odometer) || 0;
+            const lastKm = Number(sp.lastKm) || 0;
+            const intervalKm = Math.max(1, Number(sp.intervalKm) || 2000);
+            const usedKm = Math.max(0, currentOdo - lastKm);
+            const remainingKm = intervalKm - usedKm;
+            const targetKm = lastKm + intervalKm;
+            const kmUsedPct = Math.min(100, Math.max(0, (usedKm / intervalKm) * 100));
+
+            let remainingDays = null;
+            let dayUsedPct = 0;
+            const intDays = Number(sp.intervalDays) || 0;
+            if (intDays > 0 && sp.lastDate) {
+                const elapsed = Math.max(0, calcDaysDiff(sp.lastDate, getDateOffsetStr(0)));
+                remainingDays = intDays - elapsed;
+                dayUsedPct = Math.min(100, Math.max(0, (elapsed / intDays) * 100));
+            }
+
+            const highestUsedPct = Math.max(kmUsedPct, dayUsedPct);
+            const lifeLeftPct = Math.max(0, Math.round(100 - highestUsedPct));
+
+            let status = 'safe';
+            if (remainingKm <= 0 || (remainingDays !== null && remainingDays <= 0)) {
+                status = 'danger';
+            } else if (highestUsedPct >= 80 || remainingKm <= 300 || (remainingDays !== null && remainingDays <= 7)) {
+                status = 'warning';
+            }
+
+            return {
+                usedKm,
+                remainingKm,
+                targetKm,
+                remainingDays,
+                lifeLeftPct,
+                status
+            };
+        }
+
+        // ==================== RENDER UI UTAMA ====================
+        function renderAll() {
+            renderHeader();
+            renderDashboard();
+            renderSpareparts();
+            renderReminders();
+            renderHistoryAndSettings();
+        }
+
+        function renderHeader() {
+            const { bike } = appState;
+            const infoText = `${bike.name}${bike.plate ? ' • ' + bike.plate : ''}`;
+            document.getElementById('header-bike-info').textContent = infoText;
+            document.getElementById('header-odo-val').textContent = formatNum(bike.odometer);
+        }
+
+        function renderDashboard() {
+            const { bike, spareparts, reminders } = appState;
+            const today = getDateOffsetStr(0);
+
+            document.getElementById('dash-odometer').textContent = formatNum(bike.odometer);
+            document.getElementById('dash-last-update').textContent = `Terakhir diperbarui: ${formatIndoDate(bike.lastUpdated)}`;
+
+            let safeCount = 0;
+            let warnCount = 0;
+            let dangerCount = 0;
+            const urgentItems = [];
+
+            spareparts.forEach(sp => {
+                const ev = evaluateSparepartStatus(sp);
+                if (ev.status === 'safe') safeCount++;
+                else if (ev.status === 'warning') {
+                    warnCount++;
+                    urgentItems.push({ type: 'sp', sp, ev, rank: 1 });
+                } else {
+                    dangerCount++;
+                    urgentItems.push({ type: 'sp', sp, ev, rank: 0 });
+                }
+            });
+
+            const activeReminders = reminders.filter(r => !r.completed);
+            const dueReminders = activeReminders.filter(r => r.dueDate <= today);
+            dueReminders.forEach(rem => {
+                urgentItems.push({ type: 'rem', rem, rank: rem.dueDate < today ? 0 : 1 });
+            });
+
+            document.getElementById('stat-total-sp').textContent = spareparts.length;
+            document.getElementById('stat-safe-sp').textContent = safeCount;
+            document.getElementById('stat-warn-sp').textContent = warnCount;
+            document.getElementById('stat-danger-sp').textContent = dangerCount;
+            document.getElementById('stat-active-rem').textContent = activeReminders.length;
+
+            // Nav dot pengingat jatuh tempo
+            const navDot = document.getElementById('nav-due-dot');
+            if (dueReminders.length > 0) navDot.classList.remove('hidden');
+            else navDot.classList.add('hidden');
+
+            // Banner peringatan otomatis
+            const banner = document.getElementById('dash-alert-banner');
+            const bannerText = document.getElementById('dash-alert-text');
+            const notes = [];
+            if (dangerCount > 0) notes.push(`${dangerCount} sparepart berstatus Wajib Ganti`);
+            if (warnCount > 0) notes.push(`${warnCount} sparepart mendekati jadwal ganti`);
+            if (dueReminders.length > 0) notes.push(`${dueReminders.length} pengingat jatuh tempo`);
+
+            if (notes.length > 0) {
+                banner.classList.remove('hidden');
+                bannerText.textContent = notes.join(' • ') + '. Segera cek detailnya di bawah.';
+            } else {
+                banner.classList.add('hidden');
+            }
+
+            // Render daftar prioritas
+            const priorityContainer = document.getElementById('dash-priority-list');
+            urgentItems.sort((a, b) => a.rank - b.rank);
+
+            if (urgentItems.length === 0) {
+                priorityContainer.innerHTML = `
+                    <div class="col-span-full rounded-2xl bg-zinc-900/70 border border-zinc-800 p-6 text-center space-y-1">
+                        <p class="text-sm font-bold text-emerald-400">Semua Komponen &amp; Jadwal dalam Kondisi Aman</p>
+                        <p class="text-xs text-zinc-400">Tidak ada sparepart mendesak atau pengingat yang terlewat hari ini.</p>
+                    </div>`;
+                return;
+            }
+
+            priorityContainer.innerHTML = urgentItems.slice(0, 6).map(item => {
+                if (item.type === 'sp') {
+                    const { sp, ev } = item;
+                    const isDanger = ev.status === 'danger';
+                    return `
+                    <div class="rounded-2xl bg-zinc-900 border ${isDanger ? 'border-red-500/50' : 'border-amber-500/40'} p-3.5 flex items-center justify-between gap-3">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-2">
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isDanger ? 'bg-red-500/20 text-red-400' : 'bg-amber-500/20 text-amber-400'}">
+                                    ${isDanger ? 'Wajib Ganti' : 'Mendekati'}
+                                </span>
+                                <span class="text-[10px] text-zinc-500">${escapeHTML(sp.category || 'Sparepart')}</span>
+                            </div>
+                            <h4 class="text-sm font-bold text-white truncate mt-1">${escapeHTML(sp.name)}</h4>
+                            <p class="text-[11px] text-zinc-400 mt-0.5">
+                                ${ev.remainingKm >= 0 ? `Sisa <strong class="text-white font-mono-num">${formatNum(ev.remainingKm)} km</strong>` : `<strong class="text-red-400 font-mono-num">Lewat ${formatNum(Math.abs(ev.remainingKm))} km</strong>`}
+                            </p>
+                        </div>
+                        <button type="button" onclick="openReplaceModal('${sp.id}')" class="px-3 py-2 rounded-xl bg-orange-500 hover:bg-orange-400 text-zinc-950 font-bold text-xs shrink-0 transition">
+                            Ganti
+                        </button>
+                    </div>`;
+                } else {
+                    const { rem } = item;
+                    const isOverdue = rem.dueDate < today;
+                    return `
+                    <div class="rounded-2xl bg-zinc-900 border ${isOverdue ? 'border-red-500/50' : 'border-orange-500/40'} p-3.5 flex items-center justify-between gap-3">
+                        <div class="min-w-0">
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isOverdue ? 'bg-red-500/20 text-red-400' : 'bg-orange-500/20 text-orange-400'}">
+                                ${isOverdue ? 'Terlewat' : 'Jatuh Tempo Hari Ini'}
+                            </span>
+                            <h4 class="text-sm font-bold text-white truncate mt-1">${escapeHTML(rem.title)}</h4>
+                            <p class="text-[11px] text-zinc-400 mt-0.5">${formatIndoDate(rem.dueDate)} • ${escapeHTML(rem.category)}</p>
+                        </div>
+                        <button type="button" onclick="toggleReminderDone('${rem.id}')" class="px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-xs shrink-0 transition">
+                            Selesai
+                        </button>
+                    </div>`;
+                }
+            }).join('');
+        }
+
+        function renderSpareparts() {
+            const container = document.getElementById('spareparts-container');
+            const weight = { danger: 0, warning: 1, safe: 2 };
+
+            const items = appState.spareparts
+                .map(sp => ({ sp, ev: evaluateSparepartStatus(sp) }))
+                .filter(x => activeSpFilter === 'all' || x.ev.status === activeSpFilter)
+                .sort((a, b) => weight[a.ev.status] - weight[b.ev.status]);
+
+            if (items.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full rounded-2xl bg-zinc-900/70 border border-dashed border-zinc-800 p-8 text-center space-y-1.5">
+                        <p class="text-sm font-bold text-zinc-300">Belum ada sparepart pada kategori ini</p>
+                        <p class="text-xs text-zinc-500">Klik "+ Tambah Sparepart" untuk memilih dari 12 preset motor atau input custom.</p>
+                    </div>`;
+                return;
+            }
+
+            container.innerHTML = items.map(({ sp, ev }) => {
+                const stMap = {
+                    safe: {
+                        badge: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30',
+                        label: 'Aman',
+                        bar: 'bg-emerald-500',
+                        border: 'border-zinc-800'
+                    },
+                    warning: {
+                        badge: 'bg-amber-500/15 text-amber-400 border-amber-500/30',
+                        label: 'Mendekati',
+                        bar: 'bg-amber-500',
+                        border: 'border-amber-500/45'
+                    },
+                    danger: {
+                        badge: 'bg-red-500/20 text-red-400 border-red-500/40',
+                        label: 'Wajib Ganti!',
+                        bar: 'bg-red-500',
+                        border: 'border-red-500/60'
+                    }
+                }[ev.status];
+
+                const kmLabel = ev.remainingKm >= 0
+                    ? `Sisa <strong class="text-white font-mono-num">${formatNum(ev.remainingKm)} km</strong> (Target ${formatNum(ev.targetKm)} km)`
+                    : `<strong class="text-red-400 font-mono-num">Lewat ${formatNum(Math.abs(ev.remainingKm))} km</strong> dari ${formatNum(ev.targetKm)} km`;
+
+                const dayLabel = ev.remainingDays !== null
+                    ? (ev.remainingDays >= 0 ? ` • Sisa ${ev.remainingDays} hari` : ` • Lewat ${Math.abs(ev.remainingDays)} hari`)
+                    : '';
+
+                return `
+                <div class="rounded-2xl bg-zinc-900 border ${stMap.border} p-4 shadow-md space-y-3">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${stMap.badge}">${stMap.label}</span>
+                                <span class="px-2 py-0.5 rounded-md text-[10px] font-medium bg-zinc-950 text-zinc-400 border border-zinc-800">${escapeHTML(sp.category || 'Umum')}</span>
+                            </div>
+                            <h3 class="text-sm sm:text-base font-bold text-white mt-1.5 truncate">${escapeHTML(sp.name)}</h3>
+                            ${sp.notes ? `<p class="text-xs text-zinc-400 mt-0.5 truncate">${escapeHTML(sp.notes)}</p>` : ''}
+                        </div>
+                        <div class="flex items-center gap-1 shrink-0">
+                            <button type="button" onclick="openSparepartModal('${sp.id}')" title="Edit" class="p-2 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-zinc-300 border border-zinc-800 transition">
+                                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
+                                </svg>
+                            </button>
+                            <button type="button" onclick="deleteSparepart('${sp.id}')" title="Hapus" class="p-2 rounded-xl bg-zinc-950 hover:bg-red-950/60 text-zinc-400 hover:text-red-400 border border-zinc-800 transition">
+                                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M3 6h18"/>
+                                    <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
+                                    <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <div class="flex items-center justify-between text-[11px] gap-2">
+                            <span class="text-zinc-400 truncate">${kmLabel}${dayLabel}</span>
+                            <span class="font-mono-num font-bold text-zinc-200 shrink-0">${ev.lifeLeftPct}%</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-zinc-950 rounded-full overflow-hidden border border-zinc-800">
+                            <div class="h-full ${stMap.bar} rounded-full transition-all duration-300" style="width: ${ev.lifeLeftPct}%"></div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between gap-2 pt-2 border-t border-zinc-800/80 text-[11px] text-zinc-400">
+                        <span class="truncate">Ganti terakhir: <strong class="font-mono-num text-zinc-300">${formatNum(sp.lastKm)} km</strong></span>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button type="button" onclick="triggerWhatsAppPDFShare('sparepart', '${sp.id}')" title="Kirim PDF & Info Sparepart ke WA" class="px-2.5 py-1.5 rounded-xl bg-emerald-950/60 hover:bg-emerald-900/70 border border-emerald-500/40 text-emerald-300 font-bold text-[11px] transition">
+                                PDF WA
+                            </button>
+                            <button type="button" onclick="openReplaceModal('${sp.id}')" class="px-3 py-1.5 rounded-xl bg-orange-500/15 hover:bg-orange-500 text-orange-400 hover:text-zinc-950 border border-orange-500/40 font-bold text-xs transition active:scale-95">
+                                Sudah Diganti
+                            </button>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function renderReminders() {
+            const container = document.getElementById('reminders-container');
+            const today = getDateOffsetStr(0);
+
+            const list = appState.reminders
+                .filter(rem => {
+                    if (activeRemFilter === 'due') return !rem.completed && rem.dueDate <= today;
+                    if (activeRemFilter === 'upcoming') return !rem.completed && rem.dueDate > today;
+                    if (activeRemFilter === 'done') return rem.completed;
+                    return true;
+                })
+                .sort((a, b) => {
+                    if (a.completed !== b.completed) return a.completed ? 1 : -1;
+                    return a.dueDate.localeCompare(b.dueDate);
+                });
+
+            if (list.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full rounded-2xl bg-zinc-900/70 border border-dashed border-zinc-800 p-8 text-center space-y-1.5">
+                        <p class="text-sm font-bold text-zinc-300">Tidak ada pengingat pada filter ini</p>
+                        <p class="text-xs text-zinc-500">Klik "+ Tambah Pengingat" untuk membuat jadwal pajak STNK, SIM, atau perawatan rutin.</p>
+                    </div>`;
+                return;
+            }
+
+            const repeatMap = {
+                none: 'Sekali saja',
+                daily: 'Harian',
+                weekly: 'Mingguan',
+                monthly: 'Bulanan',
+                yearly: 'Tahunan'
+            };
+
+            container.innerHTML = list.map(rem => {
+                const isOverdue = !rem.completed && rem.dueDate < today;
+                const isToday = !rem.completed && rem.dueDate === today;
+
+                let statusBadge = `<span class="text-zinc-400">${formatIndoDate(rem.dueDate)} • ${rem.dueTime || '09:00'}</span>`;
+                if (rem.completed) {
+                    statusBadge = `<span class="text-emerald-400 font-semibold">Selesai (${formatIndoDate(rem.dueDate)})</span>`;
+                } else if (isOverdue) {
+                    statusBadge = `<span class="text-red-400 font-bold">Terlewat (${formatIndoDate(rem.dueDate)})</span>`;
+                } else if (isToday) {
+                    statusBadge = `<span class="text-orange-400 font-bold">Hari Ini • ${rem.dueTime || '09:00'}</span>`;
+                }
+
+                return `
+                <div class="rounded-2xl bg-zinc-900 border ${isOverdue ? 'border-red-500/50' : isToday ? 'border-orange-500/50' : 'border-zinc-800'} p-4 space-y-3 ${rem.completed ? 'opacity-65' : ''}">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-zinc-950 text-zinc-300 border border-zinc-800">${escapeHTML(rem.category)}</span>
+                                ${rem.repeat && rem.repeat !== 'none' ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-orange-500/15 text-orange-400 border border-orange-500/30">↻ ${repeatMap[rem.repeat]}</span>` : ''}
+                            </div>
+                            <h3 class="text-sm font-bold ${rem.completed ? 'line-through text-zinc-400' : 'text-white'} mt-1.5">${escapeHTML(rem.title)}</h3>
+                            ${rem.notes ? `<p class="text-xs text-zinc-400 mt-0.5">${escapeHTML(rem.notes)}</p>` : ''}
+                        </div>
+                        <div class="flex items-center gap-1 shrink-0">
+                            <button type="button" onclick="openReminderModal('${rem.id}')" title="Edit" class="p-2 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-zinc-300 border border-zinc-800">
+                                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
+                                </svg>
+                            </button>
+                            <button type="button" onclick="deleteReminder('${rem.id}')" title="Hapus" class="p-2 rounded-xl bg-zinc-950 hover:bg-red-950/60 text-zinc-400 hover:text-red-400 border border-zinc-800">
+                                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M3 6h18"/>
+                                    <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
+                                    <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="text-xs">${statusBadge}</div>
+
+                    <!-- Tombol Aksi: Selesai, WhatsApp PDF, Kalender (.ics) -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-zinc-800/80">
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="triggerWhatsAppPDFShare('reminder', '${rem.id}')" class="px-2.5 py-1.5 rounded-xl bg-emerald-950/60 hover:bg-emerald-900/70 border border-emerald-500/40 text-emerald-300 text-[11px] font-bold transition flex items-center gap-1">
+                                <span>Kirim PDF WA</span>
+                            </button>
+                            <button type="button" onclick="exportReminderToICS('${rem.id}')" class="px-2.5 py-1.5 rounded-xl bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-orange-400 text-[11px] font-bold transition">
+                                Kalender (.ics)
+                            </button>
+                        </div>
+                        <button type="button" onclick="toggleReminderDone('${rem.id}')" class="px-3 py-1.5 rounded-xl ${rem.completed ? 'bg-zinc-800 text-zinc-300' : 'bg-orange-500 hover:bg-orange-400 text-zinc-950'} font-bold text-xs transition active:scale-95">
+                            ${rem.completed ? 'Buka Lagi' : '✓ Selesai'}
+                        </button>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function renderHistoryAndSettings() {
+            const searchQ = (document.getElementById('history-search')?.value || '').trim().toLowerCase();
+            const sortedHistory = [...appState.history].sort((a, b) => b.date.localeCompare(a.date));
+
+            const totalCost = sortedHistory.reduce((acc, item) => acc + (Number(item.cost) || 0), 0);
+            document.getElementById('total-cost-display').textContent = formatRp(totalCost);
+            document.getElementById('total-history-count').textContent = `${sortedHistory.length}x`;
+
+            const filteredHistory = sortedHistory.filter(h =>
+                !searchQ ||
+                (h.item && h.item.toLowerCase().includes(searchQ)) ||
+                (h.notes && h.notes.toLowerCase().includes(searchQ)) ||
+                (h.date && h.date.includes(searchQ))
+            );
+
+            const histContainer = document.getElementById('history-container');
+            if (filteredHistory.length === 0) {
+                histContainer.innerHTML = `
+                    <div class="rounded-2xl bg-zinc-900/70 border border-dashed border-zinc-800 p-6 text-center">
+                        <p class="text-xs font-semibold text-zinc-400">Belum ada catatan riwayat servis yang cocok.</p>
+                    </div>`;
+            } else {
+                histContainer.innerHTML = filteredHistory.map(h => `
+                    <div class="rounded-2xl bg-zinc-900 border border-zinc-800 p-3.5 flex items-center justify-between gap-3">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-orange-500 shrink-0"></span>
+                                <h4 class="text-sm font-bold text-white truncate">${escapeHTML(h.item)}</h4>
+                            </div>
+                            <p class="text-[11px] text-zinc-400 mt-0.5">
+                                ${formatIndoDate(h.date)} • <span class="font-mono-num text-zinc-300">${formatNum(h.km)} KM</span>
+                            </p>
+                            ${h.notes ? `<p class="text-[11px] text-zinc-500 mt-0.5 truncate">${escapeHTML(h.notes)}</p>` : ''}
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <span class="font-mono-num text-xs font-bold text-orange-400">${Number(h.cost) > 0 ? formatRp(h.cost) : '-'}</span>
+                            <button type="button" onclick="deleteHistoryItem('${h.id}')" title="Hapus Riwayat" class="p-1.5 rounded-lg bg-zinc-950 hover:bg-red-950/60 text-zinc-400 hover:text-red-400 border border-zinc-800">
+                                ✕
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            // Profil kendaraan di pengaturan
+            const { bike } = appState;
+            document.getElementById('set-bike-name').textContent = bike.name || '-';
+            document.getElementById('set-bike-plate').textContent = bike.plate || '-';
+            document.getElementById('set-bike-year').textContent = bike.year || '-';
+        }
+
+        // ==================== NAVIGASI & FILTER ====================
+        function switchTab(tabId) {
+            activeTab = tabId;
+            const map = {
+                dashboard: 'view-dashboard',
+                spareparts: 'view-spareparts',
+                reminders: 'view-reminders',
+                'history-settings': 'view-history-settings'
+            };
+            Object.keys(map).forEach(key => {
+                const el = document.getElementById(map[key]);
+                if (el) el.classList.toggle('hidden', key !== tabId);
+            });
+            document.querySelectorAll('.nav-item').forEach(btn => {
+                const isSelected = btn.dataset.nav === tabId;
+                btn.classList.toggle('text-orange-500', isSelected);
+                btn.classList.toggle('font-bold', isSelected);
+                btn.classList.toggle('text-zinc-400', !isSelected);
+                btn.classList.toggle('font-medium', !isSelected);
+            });
+        }
+
+        function setSpFilter(filterVal) {
+            activeSpFilter = filterVal;
+            document.querySelectorAll('.sp-filter-pill').forEach(btn => {
+                const active = btn.dataset.spFilter === filterVal;
+                btn.className = active
+                    ? 'sp-filter-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-orange-500 text-zinc-950 shrink-0 transition'
+                    : 'sp-filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-zinc-900 text-zinc-300 border border-zinc-800 shrink-0 transition';
+            });
+            renderSpareparts();
+        }
+
+        function jumpToSparepartFilter(filterVal) {
+            switchTab('spareparts');
+            setSpFilter(filterVal);
+        }
+
+        function setRemFilter(filterVal) {
+            activeRemFilter = filterVal;
+            document.querySelectorAll('.rem-filter-pill').forEach(btn => {
+                const active = btn.dataset.remFilter === filterVal;
+                btn.className = active
+                    ? 'rem-filter-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-orange-500 text-zinc-950 shrink-0 transition'
+                    : 'rem-filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-zinc-900 text-zinc-300 border border-zinc-800 shrink-0 transition';
+            });
+            renderReminders();
+        }
+
+        // ==================== AKSI ODOMETER ====================
+        function quickAddOdometer(km) {
+            appState.bike.odometer = (Number(appState.bike.odometer) || 0) + km;
+            appState.bike.lastUpdated = getDateOffsetStr(0);
+            saveAppState();
+            renderAll();
+            showToast(`Odometer bertambah +${km} km (${formatNum(appState.bike.odometer)} km)`);
+        }
+
+        function submitCustomAddKm(e) {
+            e.preventDefault();
+            const inp = document.getElementById('input-custom-add-km');
+            const val = parseInt(inp.value, 10);
+            if (isNaN(val) || val <= 0) {
+                showToast('Masukkan angka kilometer yang valid!', 'error');
+                return;
+            }
+            inp.value = '';
+            quickAddOdometer(val);
+        }
+
+        function openOdometerModal() {
+            document.getElementById('modal-odo-input').value = appState.bike.odometer;
+            document.getElementById('modal-odo-prev').textContent = formatNum(appState.bike.odometer);
+            openModal('modal-odometer');
+        }
+
+        function saveOdometerManual(e) {
+            e.preventDefault();
+            const val = parseInt(document.getElementById('modal-odo-input').value, 10);
+            if (isNaN(val) || val < 0) {
+                showToast('Angka odometer tidak valid!', 'error');
+                return;
+            }
+            appState.bike.odometer = val;
+            appState.bike.lastUpdated = getDateOffsetStr(0);
+            saveAppState();
+            closeModal('modal-odometer');
+            renderAll();
+            showToast(`Odometer diperbarui ke ${formatNum(val)} KM`);
+        }
+
+        // ==================== AKSI SPAREPART ====================
+        function populatePresetDropdown() {
+            const select = document.getElementById('sp-preset-select');
+            if (!select) return;
+            select.innerHTML = '<option value="">-- Input Custom / Pilih dari 12 Preset Motor --</option>' +
+                SPAREPART_PRESETS.map((p, idx) =>
+                    `<option value="${idx}">${p.name} (Tiap ${formatNum(p.intervalKm)} km / ${p.intervalDays} hari)</option>`
+                ).join('');
+        }
+
+        function applySparepartPreset(indexStr) {
+            if (indexStr === '') return;
+            const preset = SPAREPART_PRESETS[Number(indexStr)];
+            if (!preset) return;
+            document.getElementById('sp-form-name').value = preset.name;
+            document.getElementById('sp-form-cat').value = preset.category;
+            document.getElementById('sp-form-int-km').value = preset.intervalKm;
+            document.getElementById('sp-form-int-days').value = preset.intervalDays;
+            document.getElementById('sp-form-notes').value = preset.notes;
+        }
+
+        function openSparepartModal(id = null) {
+            populatePresetDropdown();
+            document.getElementById('sp-preset-select').value = '';
+            if (id) {
+                const sp = appState.spareparts.find(item => item.id === id);
+                if (!sp) return;
+                document.getElementById('modal-sp-heading').textContent = 'Edit Sparepart';
+                document.getElementById('sp-preset-wrapper').classList.add('hidden');
+                document.getElementById('sp-form-id').value = sp.id;
+                document.getElementById('sp-form-name').value = sp.name;
+                document.getElementById('sp-form-cat').value = sp.category || 'Mesin';
+                document.getElementById('sp-form-last-km').value = sp.lastKm;
+                document.getElementById('sp-form-int-km').value = sp.intervalKm;
+                document.getElementById('sp-form-last-date').value = sp.lastDate;
+                document.getElementById('sp-form-int-days').value = sp.intervalDays || '';
+                document.getElementById('sp-form-notes').value = sp.notes || '';
+            } else {
+                document.getElementById('modal-sp-heading').textContent = 'Tambah Sparepart Baru';
+                document.getElementById('sp-preset-wrapper').classList.remove('hidden');
+                document.getElementById('sp-form-id').value = '';
+                document.getElementById('sp-form-name').value = '';
+                document.getElementById('sp-form-cat').value = 'Mesin';
+                document.getElementById('sp-form-last-km').value = appState.bike.odometer;
+                document.getElementById('sp-form-int-km').value = '';
+                document.getElementById('sp-form-last-date').value = getDateOffsetStr(0);
+                document.getElementById('sp-form-int-days').value = '';
+                document.getElementById('sp-form-notes').value = '';
+            }
+            openModal('modal-sparepart');
+        }
+
+        function saveSparepart(e) {
+            e.preventDefault();
+            const id = document.getElementById('sp-form-id').value;
+            const entry = {
+                id: id || 'sp_' + Date.now(),
+                name: document.getElementById('sp-form-name').value.trim(),
+                category: document.getElementById('sp-form-cat').value,
+                lastKm: parseInt(document.getElementById('sp-form-last-km').value, 10) || 0,
+                intervalKm: parseInt(document.getElementById('sp-form-int-km').value, 10) || 2000,
+                lastDate: document.getElementById('sp-form-last-date').value || getDateOffsetStr(0),
+                intervalDays: parseInt(document.getElementById('sp-form-int-days').value, 10) || 0,
+                notes: document.getElementById('sp-form-notes').value.trim()
+            };
+
+            if (id) {
+                const idx = appState.spareparts.findIndex(item => item.id === id);
+                if (idx !== -1) appState.spareparts[idx] = entry;
+                showToast('Data sparepart berhasil diperbarui');
+            } else {
+                appState.spareparts.push(entry);
+                showToast(`${entry.name} berhasil ditambahkan`);
+            }
+
+            saveAppState();
+            closeModal('modal-sparepart');
+            renderAll();
+        }
+
+        function deleteSparepart(id) {
+            const sp = appState.spareparts.find(item => item.id === id);
+            if (!sp) return;
+            openConfirmModal('Hapus Sparepart?', `Komponen "${sp.name}" akan dihapus dari daftar pemantauan.`, () => {
+                appState.spareparts = appState.spareparts.filter(item => item.id !== id);
+                saveAppState();
+                renderAll();
+                showToast('Sparepart dihapus', 'warning');
+            });
+        }
+
+        function openReplaceModal(id) {
+            const sp = appState.spareparts.find(item => item.id === id);
+            if (!sp) return;
+            document.getElementById('rep-id').value = sp.id;
+            document.getElementById('rep-name').textContent = sp.name;
+            document.getElementById('rep-km').value = appState.bike.odometer;
+            document.getElementById('rep-date').value = getDateOffsetStr(0);
+            document.getElementById('rep-cost').value = '';
+            document.getElementById('rep-notes').value = sp.notes || '';
+            openModal('modal-replace');
+        }
+
+        function submitReplaceSparepart(e) {
+            e.preventDefault();
+            const id = document.getElementById('rep-id').value;
+            const sp = appState.spareparts.find(item => item.id === id);
+            if (!sp) return;
+
+            const newKm = parseInt(document.getElementById('rep-km').value, 10) || appState.bike.odometer;
+            const newDate = document.getElementById('rep-date').value || getDateOffsetStr(0);
+            const cost = parseInt(document.getElementById('rep-cost').value, 10) || 0;
+            const notes = document.getElementById('rep-notes').value.trim();
+
+            if (newKm > appState.bike.odometer) {
+                appState.bike.odometer = newKm;
+                appState.bike.lastUpdated = newDate;
+            }
+
+            sp.lastKm = newKm;
+            sp.lastDate = newDate;
+            if (notes) sp.notes = notes;
+
+            appState.history.unshift({
+                id: 'hist_' + Date.now(),
+                item: sp.name,
+                date: newDate,
+                km: newKm,
+                cost: cost,
+                notes: notes
+            });
+
+            saveAppState();
+            closeModal('modal-replace');
+            renderAll();
+            showToast(`${sp.name} telah di-reset & dicatat ke Riwayat Servis!`);
+        }
+
+        // ==================== AKSI PENGINGAT UMUM ====================
+        function openReminderModal(id = null) {
+            if (id) {
+                const rem = appState.reminders.find(item => item.id === id);
+                if (!rem) return;
+                document.getElementById('modal-rem-heading').textContent = 'Edit Pengingat';
+                document.getElementById('rem-form-id').value = rem.id;
+                document.getElementById('rem-form-title').value = rem.title;
+                document.getElementById('rem-form-cat').value = rem.category;
+                document.getElementById('rem-form-repeat').value = rem.repeat || 'none';
+                document.getElementById('rem-form-date').value = rem.dueDate;
+                document.getElementById('rem-form-time').value = rem.dueTime || '09:00';
+                document.getElementById('rem-form-notes').value = rem.notes || '';
+            } else {
+                document.getElementById('modal-rem-heading').textContent = 'Tambah Pengingat Baru';
+                document.getElementById('rem-form-id').value = '';
+                document.getElementById('rem-form-title').value = '';
+                document.getElementById('rem-form-cat').value = 'Pajak & Surat';
+                document.getElementById('rem-form-repeat').value = 'none';
+                document.getElementById('rem-form-date').value = getDateOffsetStr(0);
+                document.getElementById('rem-form-time').value = '09:00';
+                document.getElementById('rem-form-notes').value = '';
+            }
+            openModal('modal-reminder');
+        }
+
+        function saveReminder(e) {
+            e.preventDefault();
+            const id = document.getElementById('rem-form-id').value;
+            const entry = {
+                id: id || 'rem_' + Date.now(),
+                title: document.getElementById('rem-form-title').value.trim(),
+                category: document.getElementById('rem-form-cat').value,
+                repeat: document.getElementById('rem-form-repeat').value,
+                dueDate: document.getElementById('rem-form-date').value,
+                dueTime: document.getElementById('rem-form-time').value || '09:00',
+                notes: document.getElementById('rem-form-notes').value.trim(),
+                completed: false
+            };
+
+            if (id) {
+                const idx = appState.reminders.findIndex(item => item.id === id);
+                if (idx !== -1) {
+                    entry.completed = appState.reminders[idx].completed;
+                    appState.reminders[idx] = entry;
+                }
+                showToast('Pengingat diperbarui');
+            } else {
+                appState.reminders.push(entry);
+                showToast('Pengingat baru disimpan');
+            }
+
+            saveAppState();
+            closeModal('modal-reminder');
+            renderAll();
+        }
+
+        function toggleReminderDone(id) {
+            const rem = appState.reminders.find(item => item.id === id);
+            if (!rem) return;
+
+            if (!rem.completed) {
+                // Catat ke riwayat saat diselesaikan
+                appState.history.unshift({
+                    id: 'hist_' + Date.now(),
+                    item: rem.title,
+                    date: getDateOffsetStr(0),
+                    km: appState.bike.odometer,
+                    cost: 0,
+                    notes: `Pengingat selesai (${rem.category})`
+                });
+
+                if (rem.repeat && rem.repeat !== 'none') {
+                    const next = new Date(rem.dueDate + 'T00:00:00');
+                    if (rem.repeat === 'daily') next.setDate(next.getDate() + 1);
+                    else if (rem.repeat === 'weekly') next.setDate(next.getDate() + 7);
+                    else if (rem.repeat === 'monthly') next.setMonth(next.getMonth() + 1);
+                    else if (rem.repeat === 'yearly') next.setFullYear(next.getFullYear() + 1);
+                    const y = next.getFullYear();
+                    const m = String(next.getMonth() + 1).padStart(2, '0');
+                    const d = String(next.getDate()).padStart(2, '0');
+                    rem.dueDate = `${y}-${m}-${d}`;
+                    showToast(`Selesai & masuk riwayat! Jadwal berikutnya: ${formatIndoDate(rem.dueDate)}`);
+                } else {
+                    rem.completed = true;
+                    showToast('Pengingat ditandai selesai & masuk riwayat');
+                }
+            } else {
+                rem.completed = false;
+                showToast('Pengingat dibuka kembali');
+            }
+
+            saveAppState();
+            renderAll();
+        }
+
+        function deleteReminder(id) {
+            openConfirmModal('Hapus Pengingat?', 'Pengingat ini akan dihapus secara permanen.', () => {
+                appState.reminders = appState.reminders.filter(item => item.id !== id);
+                saveAppState();
+                renderAll();
+                showToast('Pengingat dihapus', 'warning');
+            });
+        }
+
+        function shareReminderToWA(id) {
+            triggerWhatsAppPDFShare('reminder', id);
+        }
+
+        // ==================== GENERATOR FILE PDF MANDIRI (100% OFFLINE PURE JS) ====================
+        let currentGeneratedPDF = {
+            blob: null,
+            file: null,
+            filename: 'Laporan-MotoCare-ID.pdf',
+            waText: ''
+        };
+
+        function sanitizePDFText(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/[^\x20-\x7E]/g, ' ')
+                .replace(/\\/g, '\\\\')
+                .replace(/\(/g, '\\(')
+                .replace(/\)/g, '\\)')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        function wrapLineText(text, maxChars = 82) {
+            const clean = String(text || '').trim();
+            if (clean.length <= maxChars) return [clean];
+            const words = clean.split(' ');
+            const lines = [];
+            let current = '';
+            words.forEach(w => {
+                if ((current + ' ' + w).trim().length <= maxChars) {
+                    current = (current + ' ' + w).trim();
+                } else {
+                    if (current) lines.push(current);
+                    current = w;
+                }
+            });
+            if (current) lines.push(current);
+            return lines;
+        }
+
+        function buildBinaryPDFBlob(linesSpec) {
+            // Membuat dokumen PDF 1.4 valid secara native tanpa pustaka eksternal (A4: 595 x 842 pt)
+            const pageHeight = 842;
+            const topMargin = 795;
+            const bottomMargin = 55;
+            const pagesOps = [[]];
+            let currentY = topMargin;
+
+            linesSpec.forEach(item => {
+                const fontSize = item.size || 10;
+                const lineHeight = item.leading || (fontSize + 5);
+                if (currentY - lineHeight < bottomMargin) {
+                    pagesOps.push([]);
+                    currentY = topMargin;
+                }
+                const pageArr = pagesOps[pagesOps.length - 1];
+
+                if (item.rule) {
+                    pageArr.push(`0.85 0.85 0.88 RG 0.8 w 45 ${currentY} m 550 ${currentY} l S`);
+                    currentY -= lineHeight;
+                    return;
+                }
+
+                const fontTag = item.bold ? '/F2' : '/F1';
+                const colorOp = item.accent ? '0.88 0.35 0.05 rg' : (item.danger ? '0.80 0.12 0.12 rg' : (item.muted ? '0.40 0.42 0.46 rg' : '0.10 0.10 0.12 rg'));
+                const safeTxt = sanitizePDFText(item.text || '');
+                const indent = item.indent || 45;
+
+                pageArr.push(`BT ${colorOp} ${fontTag} ${fontSize} Tf ${indent} ${currentY} Td (${safeTxt}) Tj ET`);
+                currentY -= lineHeight;
+            });
+
+            // Susun objek PDF 1.4
+            const objects = [];
+            // Obj 1: Catalog
+            objects.push('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj');
+
+            // Font objects: 3 = Helvetica, 4 = Helvetica-Bold
+            const fontRegularObjNum = 3;
+            const fontBoldObjNum = 4;
+            objects.push(`${fontRegularObjNum} 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj`);
+            objects.push(`${fontBoldObjNum} 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>\nendobj`);
+
+            const pageObjNums = [];
+            let nextObjNum = 5;
+
+            pagesOps.forEach((ops, idx) => {
+                // Footer nomor halaman
+                ops.push(`BT 0.45 0.45 0.50 rg /F1 8 Tf 45 30 Td (Generated by MotoCare ID - Developed by Muchamad Rizal (@rzlluy) | Hal. ${idx + 1}/${pagesOps.length}) Tj ET`);
+                const streamContent = ops.join('\n');
+                const contentObjNum = nextObjNum++;
+                const pageObjNum = nextObjNum++;
+                pageObjNums.push(pageObjNum);
+
+                objects.push(`${contentObjNum} 0 obj\n<< /Length ${streamContent.length} >>\nstream\n${streamContent}\nendstream\nendobj`);
+                objects.push(`${pageObjNum} 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 ${fontRegularObjNum} 0 R /F2 ${fontBoldObjNum} 0 R >> >> /Contents ${contentObjNum} 0 R >>\nendobj`);
+            });
+
+            // Obj 2: Pages root
+            const kidsStr = pageObjNums.map(n => `${n} 0 R`).join(' ');
+            const pagesRootObj = `2 0 obj\n<< /Type /Pages /Kids [${kidsStr}] /Count ${pageObjNums.length} >>\nendobj`;
+
+            // Urutkan objek berdasarkan nomor objek
+            const allRawObjs = [objects[0], pagesRootObj, ...objects.slice(1)];
+            allRawObjs.sort((a, b) => parseInt(a, 10) - parseInt(b, 10));
+
+            let pdfStr = '%PDF-1.4\n';
+            const offsets = [0];
+            allRawObjs.forEach(objStr => {
+                offsets.push(pdfStr.length);
+                pdfStr += objStr + '\n';
+            });
+
+            const xrefStart = pdfStr.length;
+            pdfStr += `xref\n0 ${allRawObjs.length + 1}\n`;
+            pdfStr += '0000000000 65535 f \n';
+            for (let i = 1; i <= allRawObjs.length; i++) {
+                pdfStr += String(offsets[i]).padStart(10, '0') + ' 00000 n \n';
+            }
+
+            pdfStr += `trailer\n<< /Size ${allRawObjs.length + 1} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`;
+            return new Blob([pdfStr], { type: 'application/pdf' });
+        }
+
+        function createMotoCareReportPDF(mode = 'full', targetId = null) {
+            const { bike, spareparts, reminders, history } = appState;
+            const today = getDateOffsetStr(0);
+            const lines = [];
+
+            // Header Dokumen
+            lines.push({ text: 'MOTOCARE ID - LAPORAN PERAWATAN & PENGINGAT MOTOR', size: 15, bold: true, accent: true, leading: 22 });
+            lines.push({ text: `Dicetak pada: ${formatIndoDate(today)} | Aplikasi Pengingat Sparepart Motor`, size: 9, muted: true, leading: 16 });
+            lines.push({ rule: true, leading: 14 });
+
+            // Profil Kendaraan
+            lines.push({ text: 'INFORMASI KENDARAAN', size: 11, bold: true, leading: 16 });
+            lines.push({ text: `Nama Motor     : ${bike.name || '-'}`, size: 10, leading: 14 });
+            lines.push({ text: `Plat Nomor     : ${bike.plate || '-'} (Tahun ${bike.year || '-'})`, size: 10, leading: 14 });
+            lines.push({ text: `Odometer Kini  : ${formatNum(bike.odometer)} KM (Update: ${formatIndoDate(bike.lastUpdated)})`, size: 10, bold: true, leading: 18 });
+            lines.push({ rule: true, leading: 14 });
+
+            let waSummary = `*LAPORAN PERAWATAN MOTOR - MotoCare ID*\n` +
+                `Motor: *${bike.name}* (${bike.plate || '-'})\n` +
+                `Odometer: *${formatNum(bike.odometer)} KM*\n` +
+                `Tanggal: ${formatIndoDate(today)}\n\n`;
+
+            let filename = `Laporan-MotoCare-${(bike.plate || 'Motor').replace(/\s+/g, '-')}-${today}.pdf`;
+
+            if (mode === 'reminder' && targetId) {
+                const rem = reminders.find(r => r.id === targetId);
+                if (rem) {
+                    lines.push({ text: 'DETAIL PENGINGAT TERPILIH', size: 12, bold: true, accent: true, leading: 18 });
+                    lines.push({ text: `Judul Agenda   : ${rem.title}`, size: 11, bold: true, leading: 16 });
+                    lines.push({ text: `Kategori       : ${rem.category}`, size: 10, leading: 14 });
+                    lines.push({ text: `Jatuh Tempo    : ${formatIndoDate(rem.dueDate)} pukul ${rem.dueTime || '09:00'} WIB`, size: 10, bold: true, leading: 14 });
+                    lines.push({ text: `Status         : ${rem.completed ? 'SELESAI' : (rem.dueDate <= today ? 'JATUH TEMPO / SEGERA TINDAKLANJUTI' : 'AKTIF MENDATANG')}`, size: 10, danger: !rem.completed && rem.dueDate <= today, leading: 14 });
+                    if (rem.notes) {
+                        wrapLineText(`Catatan        : ${rem.notes}`, 80).forEach(l => lines.push({ text: l, size: 10, leading: 14 }));
+                    }
+                    lines.push({ rule: true, leading: 16 });
+
+                    waSummary += `*Agenda Pengingat:*\n` +
+                        `- ${rem.title} (${rem.category})\n` +
+                        `- Jatuh Tempo: *${formatIndoDate(rem.dueDate)}* (${rem.dueTime || '09:00'})\n` +
+                        `${rem.notes ? `- Catatan: ${rem.notes}\n` : ''}\n` +
+                        `_File PDF detail pengingat & status motor terlampir._`;
+
+                    filename = `Pengingat-${rem.title.replace(/[^a-zA-Z0-9]+/g, '_')}-${today}.pdf`;
+                }
+            } else if (mode === 'sparepart' && targetId) {
+                const sp = spareparts.find(s => s.id === targetId);
+                if (sp) {
+                    const ev = evaluateSparepartStatus(sp);
+                    const statusTxt = ev.status === 'danger' ? 'WAJIB GANTI!' : (ev.status === 'warning' ? 'MENDEKATI JADWAL GANTI' : 'KONDISI AMAN');
+                    lines.push({ text: 'STATUS KOMPONEN SPAREPART', size: 12, bold: true, accent: true, leading: 18 });
+                    lines.push({ text: `Komponen       : ${sp.name} (${sp.category})`, size: 11, bold: true, leading: 16 });
+                    lines.push({ text: `Status Saat Ini: ${statusTxt} (Sisa umur ${ev.lifeLeftPct}%)`, size: 10, bold: true, danger: ev.status === 'danger', leading: 15 });
+                    lines.push({ text: `Ganti Terakhir : ${formatNum(sp.lastKm)} KM (${formatIndoDate(sp.lastDate)})`, size: 10, leading: 14 });
+                    lines.push({ text: `Target Ganti   : ${formatNum(ev.targetKm)} KM (Interval ${formatNum(sp.intervalKm)} KM)`, size: 10, leading: 14 });
+                    lines.push({ text: `Sisa Jarak     : ${ev.remainingKm >= 0 ? formatNum(ev.remainingKm) + ' KM lagi' : 'LEWAT ' + formatNum(Math.abs(ev.remainingKm)) + ' KM'}`, size: 10, bold: true, leading: 14 });
+                    if (sp.notes) {
+                        wrapLineText(`Catatan / Merk : ${sp.notes}`, 80).forEach(l => lines.push({ text: l, size: 10, leading: 14 }));
+                    }
+                    lines.push({ rule: true, leading: 16 });
+
+                    waSummary += `*Status Sparepart:*\n` +
+                        `- Komponen: *${sp.name}*\n` +
+                        `- Status: *${statusTxt}* (${ev.lifeLeftPct}%)\n` +
+                        `- Target Ganti: ${formatNum(ev.targetKm)} KM\n\n` +
+                        `_File PDF laporan kondisi sparepart motor terlampir._`;
+
+                    filename = `Sparepart-${sp.name.replace(/[^a-zA-Z0-9]+/g, '_')}-${today}.pdf`;
+                }
+            }
+
+            // Selalu sertakan ringkasan seluruh sparepart pada dokumen PDF
+            lines.push({ text: `DAFTAR PEMANTAUAN SPAREPART (${spareparts.length} KOMPONEN)`, size: 11, bold: true, leading: 18 });
+            const urgentWaLines = [];
+
+            spareparts.forEach((sp, i) => {
+                const ev = evaluateSparepartStatus(sp);
+                const label = ev.status === 'danger' ? '[WAJIB GANTI]' : (ev.status === 'warning' ? '[MENDEKATI]' : '[AMAN]');
+                const sisa = ev.remainingKm >= 0 ? `Sisa ${formatNum(ev.remainingKm)} km` : `Lewat ${formatNum(Math.abs(ev.remainingKm))} km`;
+                lines.push({
+                    text: `${i + 1}. ${sp.name} - ${label} (${ev.lifeLeftPct}%)`,
+                    size: 10,
+                    bold: ev.status !== 'safe',
+                    danger: ev.status === 'danger',
+                    leading: 14
+                });
+                lines.push({
+                    text: `Terakhir: ${formatNum(sp.lastKm)} km | Target: ${formatNum(ev.targetKm)} km | ${sisa}`,
+                    size: 9,
+                    muted: true,
+                    indent: 58,
+                    leading: 15
+                });
+                if (ev.status !== 'safe') {
+                    urgentWaLines.push(`• ${sp.name}: *${label}* (${sisa})`);
+                }
+            });
+
+            lines.push({ rule: true, leading: 14 });
+            const activeRems = reminders.filter(r => !r.completed);
+            lines.push({ text: `PENGINGAT & AGENDA AKTIF (${activeRems.length} ITEM)`, size: 11, bold: true, leading: 18 });
+
+            if (activeRems.length === 0) {
+                lines.push({ text: 'Tidak ada pengingat aktif saat ini.', size: 9, muted: true, leading: 15 });
+            } else {
+                activeRems.forEach((rem, idx) => {
+                    const dueTag = rem.dueDate <= today ? '[JATUH TEMPO]' : '[TERJADWAL]';
+                    lines.push({
+                        text: `${idx + 1}. ${rem.title} - ${dueTag}`,
+                        size: 10,
+                        bold: rem.dueDate <= today,
+                        danger: rem.dueDate < today,
+                        leading: 14
+                    });
+                    lines.push({
+                        text: `Tanggal: ${formatIndoDate(rem.dueDate)} (${rem.dueTime || '09:00'}) | Kategori: ${rem.category}`,
+                        size: 9,
+                        muted: true,
+                        indent: 58,
+                        leading: 15
+                    });
+                });
+            }
+
+            // Ringkasan Biaya Riwayat
+            const totalCost = history.reduce((sum, h) => sum + (Number(h.cost) || 0), 0);
+            lines.push({ rule: true, leading: 14 });
+            lines.push({ text: `RINGKASAN RIWAYAT SERVIS: ${history.length} Catatan | Total Biaya: ${formatRp(totalCost)}`, size: 10, bold: true, accent: true, leading: 18 });
+
+            if (mode === 'full') {
+                if (urgentWaLines.length > 0) {
+                    waSummary += `*Komponen Perlu Perhatian:*\n${urgentWaLines.join('\n')}\n\n`;
+                } else {
+                    waSummary += `Semua komponen sparepart dalam kondisi *AMAN*.\n\n`;
+                }
+                waSummary += `Pengingat Aktif: *${activeRems.length} agenda*\n` +
+                    `Total Biaya Servis Tercatat: *${formatRp(totalCost)}*\n\n` +
+                    `_File PDF Laporan Lengkap MotoCare ID terlampir._`;
+            }
+
+            const blob = buildBinaryPDFBlob(lines);
+            let fileObj = null;
+            try {
+                fileObj = new File([blob], filename, { type: 'application/pdf' });
+            } catch (e) {
+                fileObj = null;
+            }
+
+            currentGeneratedPDF = {
+                blob,
+                file: fileObj,
+                filename,
+                waText: waSummary
+            };
+            return currentGeneratedPDF;
+        }
+
+        function triggerWhatsAppPDFShare(mode = 'full', targetId = null) {
+            const pdfData = createMotoCareReportPDF(mode, targetId);
+            document.getElementById('wa-pdf-filename').textContent = pdfData.filename;
+            document.getElementById('wa-preview-text').value = pdfData.waText;
+
+            const canNativeShareFile = !!(
+                pdfData.file &&
+                navigator.share &&
+                navigator.canShare &&
+                navigator.canShare({ files: [pdfData.file] })
+            );
+
+            const nativeBtn = document.getElementById('btn-native-share-pdf');
+            if (canNativeShareFile) {
+                nativeBtn.classList.remove('hidden');
+            } else {
+                nativeBtn.classList.add('hidden');
+                // Otomatis unduh file PDF di Desktop/browser yang tidak mendukung Web Share File API
+                downloadCurrentGeneratedPDF(true);
+            }
+
+            openModal('modal-wa-pdf');
+        }
+
+        async function executeNativeFileShare() {
+            const { file, filename, waText } = currentGeneratedPDF;
+            if (!file || !navigator.share) {
+                downloadCurrentGeneratedPDF();
+                openWhatsAppWithText();
+                return;
+            }
+            try {
+                await navigator.share({
+                    title: filename,
+                    text: waText,
+                    files: [file]
+                });
+                showToast('Menu berbagi terbuka! Pilih WhatsApp untuk mengirim PDF.');
+            } catch (err) {
+                if (err && err.name !== 'AbortError') {
+                    downloadCurrentGeneratedPDF();
+                    showToast('File PDF diunduh. Silakan klik Buka WhatsApp.', 'warning');
+                }
+            }
+        }
+
+        function downloadCurrentGeneratedPDF(silent = false) {
+            const { blob, filename } = currentGeneratedPDF;
+            if (!blob) return;
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 3000);
+            if (!silent) {
+                showToast(`File ${filename} berhasil diunduh!`);
+            }
+        }
+
+        function copyWAPreviewText() {
+            const ta = document.getElementById('wa-preview-text');
+            if (!ta) return;
+            ta.select();
+            ta.setSelectionRange(0, 99999);
+            try {
+                document.execCommand('copy');
+                showToast('Teks pengantar WhatsApp disalin!');
+            } catch (e) {
+                showToast('Gagal menyalin teks', 'error');
+            }
+        }
+
+        function copyDeveloperText(text, label) {
+            const tempInput = document.createElement('input');
+            tempInput.value = text;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            tempInput.setSelectionRange(0, 99999);
+            try {
+                document.execCommand('copy');
+                showToast(`${label} (${text}) berhasil disalin!`);
+            } catch (e) {
+                showToast(`Gagal menyalin ${label}`, 'error');
+            }
+            document.body.removeChild(tempInput);
+        }
+
+        function openWhatsAppWithText() {
+            const rawPhone = (document.getElementById('wa-target-phone')?.value || '').replace(/\D/g, '');
+            let formattedPhone = '';
+            if (rawPhone) {
+                formattedPhone = rawPhone.startsWith('0') ? '62' + rawPhone.slice(1) : rawPhone;
+            }
+            const msg = document.getElementById('wa-preview-text')?.value || currentGeneratedPDF.waText;
+            const waUrl = formattedPhone
+                ? `https://api.whatsapp.com/send?phone=${formattedPhone}&text=${encodeURIComponent(msg)}`
+                : `https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`;
+            window.open(waUrl, '_blank');
+        }
+
+        // ==================== AKSI RIWAYAT, PROFIL & BACKUP ====================
+        function openHistoryModal() {
+            document.getElementById('hist-form-item').value = '';
+            document.getElementById('hist-form-date').value = getDateOffsetStr(0);
+            document.getElementById('hist-form-km').value = appState.bike.odometer;
+            document.getElementById('hist-form-cost').value = '';
+            document.getElementById('hist-form-notes').value = '';
+            openModal('modal-history');
+        }
+
+        function saveManualHistory(e) {
+            e.preventDefault();
+            appState.history.unshift({
+                id: 'hist_' + Date.now(),
+                item: document.getElementById('hist-form-item').value.trim(),
+                date: document.getElementById('hist-form-date').value,
+                km: parseInt(document.getElementById('hist-form-km').value, 10) || 0,
+                cost: parseInt(document.getElementById('hist-form-cost').value, 10) || 0,
+                notes: document.getElementById('hist-form-notes').value.trim()
+            });
+            saveAppState();
+            closeModal('modal-history');
+            renderAll();
+            showToast('Catatan riwayat berhasil disimpan');
+        }
+
+        function deleteHistoryItem(id) {
+            openConfirmModal('Hapus Catatan Riwayat?', 'Catatan biaya dan riwayat ini akan dihapus.', () => {
+                appState.history = appState.history.filter(item => item.id !== id);
+                saveAppState();
+                renderAll();
+                showToast('Catatan riwayat dihapus', 'warning');
+            });
+        }
+
+        function openBikeModal() {
+            const { bike } = appState;
+            document.getElementById('bike-form-name').value = bike.name || '';
+            document.getElementById('bike-form-plate').value = bike.plate || '';
+            document.getElementById('bike-form-year').value = bike.year || '';
+            openModal('modal-bike');
+        }
+
+        function saveBikeProfile(e) {
+            e.preventDefault();
+            appState.bike.name = document.getElementById('bike-form-name').value.trim();
+            appState.bike.plate = document.getElementById('bike-form-plate').value.trim().toUpperCase();
+            appState.bike.year = document.getElementById('bike-form-year').value.trim();
+            saveAppState();
+            closeModal('modal-bike');
+            renderAll();
+            showToast('Profil kendaraan berhasil diperbarui');
+        }
+
+        function exportDataJSON() {
+            const jsonStr = JSON.stringify(appState, null, 2);
+            const blob = new Blob([jsonStr], { type: 'application/json' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `MotoCareID-Backup-${getDateOffsetStr(0)}.json`;
+            link.click();
+            showToast('File backup JSON berhasil diunduh');
+        }
+
+        function importDataJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(ev) {
+                try {
+                    const parsed = JSON.parse(ev.target.result);
+                    if (!parsed.bike || !Array.isArray(parsed.spareparts)) {
+                        throw new Error('Struktur file JSON tidak valid');
+                    }
+                    appState = {
+                        bike: { ...DEFAULT_STATE.bike, ...parsed.bike },
+                        spareparts: parsed.spareparts,
+                        reminders: Array.isArray(parsed.reminders) ? parsed.reminders : [],
+                        history: Array.isArray(parsed.history) ? parsed.history : []
+                    };
+                    saveAppState();
+                    renderAll();
+                    showToast('Data berhasil dipulihkan dari file JSON!');
+                } catch (err) {
+                    showToast('Gagal membaca file backup: ' + err.message, 'error');
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        function downloadOfflineHTML() {
+            try {
+                const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+                const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(blob);
+                link.download = 'MotoCare-ID-Offline.html';
+                link.click();
+                showToast('File aplikasi MotoCare-ID-Offline.html berhasil diunduh');
+            } catch (e) {
+                showToast('Tidak dapat mengunduh file offline di browser ini', 'error');
+            }
+        }
+
+        function confirmResetDefault() {
+            openConfirmModal('Reset ke Data Default?', 'Seluruh data kustom Anda akan dihapus dan dikembalikan ke pengaturan awal.', () => {
+                localStorage.removeItem(STORAGE_KEY);
+                appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+                saveAppState();
+                renderAll();
+                showToast('Aplikasi dikembalikan ke data default', 'warning');
+            });
+        }
+
+        // ==================== NOTIFIKASI, NETWORK & MODAL HELPERS ====================
+        function handleNotificationBtn() {
+            if (!('Notification' in window)) {
+                showToast('Browser ini tidak mendukung notifikasi pop-up sistem', 'warning');
+                return;
+            }
+            if (Notification.permission === 'granted') {
+                new Notification('MotoCare ID', {
+                    body: `Odometer saat ini: ${formatNum(appState.bike.odometer)} KM. Pantau sparepart motor Anda!`
+                });
+                showToast('Notifikasi browser aktif!');
+            } else if (Notification.permission !== 'denied') {
+                Notification.requestPermission().then(perm => {
+                    if (perm === 'granted') {
+                        new Notification('MotoCare ID', { body: 'Notifikasi pengingat berhasil diaktifkan!' });
+                        showToast('Izin notifikasi berhasil diaktifkan');
+                    } else {
+                        showToast('Izin notifikasi ditolak', 'warning');
+                    }
+                });
+            } else {
+                showToast('Notifikasi diblokir di pengaturan browser Anda', 'warning');
+            }
+        }
+
+        function updateNetworkBadge() {
+            const online = navigator.onLine;
+            const badge = document.getElementById('network-badge');
+            const dot = document.getElementById('network-dot');
+            const text = document.getElementById('network-text');
+            if (!badge || !dot || !text) return;
+
+            if (online) {
+                badge.className = 'inline-flex items-center gap-1.5 px-2 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-[10px] sm:text-[11px] font-mono-num font-bold text-emerald-400 shrink-0';
+                dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0';
+                text.textContent = 'Online';
+            } else {
+                badge.className = 'inline-flex items-center gap-1.5 px-2 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-[10px] sm:text-[11px] font-mono-num font-bold text-amber-400 shrink-0';
+                dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0';
+                text.textContent = 'Offline';
+            }
+        }
+
+        function openModal(id) {
+            const el = document.getElementById(id);
+            if (el) el.classList.remove('hidden');
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            if (el) el.classList.add('hidden');
+        }
+
+        function openConfirmModal(title, body, onConfirm) {
+            document.getElementById('confirm-heading').textContent = title;
+            document.getElementById('confirm-body').textContent = body;
+            const btn = document.getElementById('confirm-action-btn');
+            btn.onclick = function() {
+                closeModal('modal-confirm');
+                if (typeof onConfirm === 'function') onConfirm();
+            };
+            openModal('modal-confirm');
+        }
+
+        // ==================== PWA OPSIONAL AMAN (ANTI-BLOCK RENDERING) ====================
+        function initSafePWAFeatures() {
+            try {
+                const proto = window.location.protocol;
+                if (proto !== 'http:' && proto !== 'https:') return;
+
+                const canvas = document.createElement('canvas');
+                canvas.width = 192;
+                canvas.height = 192;
+                const ctx = canvas.getContext('2d');
+                if (ctx) {
+                    ctx.fillStyle = '#09090b';
+                    ctx.fillRect(0, 0, 192, 192);
+                    ctx.fillStyle = '#f97316';
+                    ctx.fillRect(24, 24, 144, 144);
+                    ctx.fillStyle = '#09090b';
+                    ctx.font = 'bold 68px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText('MC', 96, 100);
+                    const iconUrl = canvas.toDataURL('image/png');
+                    const appleEl = document.getElementById('apple-touch-icon');
+                    const favEl = document.getElementById('favicon-icon');
+                    if (appleEl) appleEl.href = iconUrl;
+                    if (favEl) favEl.href = iconUrl;
+
+                    const manifest = {
+                        name: 'MotoCare ID',
+                        short_name: 'MotoCare ID',
+                        start_url: '.',
+                        display: 'standalone',
+                        background_color: '#09090b',
+                        theme_color: '#09090b',
+                        icons: [{ src: iconUrl, sizes: '192x192', type: 'image/png' }]
+                    };
+                    const mBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+                    const mLink = document.getElementById('dynamic-manifest');
+                    if (mLink) mLink.href = URL.createObjectURL(mBlob);
+                }
+            } catch (e) {
+                // Abaikan error PWA opsional agar tidak pernah mengganggu aplikasi utama
+            }
+        }
+
+        // ==================== INISIALISASI INSTAN ====================
+        function initApp() {
+            updateNetworkBadge();
+            renderAll();
+            initSafePWAFeatures();
+        }
+
+        window.addEventListener('online', updateNetworkBadge);
+        window.addEventListener('offline', updateNetworkBadge);
+        window.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                ['modal-odometer', 'modal-sparepart', 'modal-replace', 'modal-reminder', 'modal-history', 'modal-bike', 'modal-confirm', 'modal-about', 'modal-install-guide', 'modal-wa-pdf'].forEach(closeModal);
+            }
+        });
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initApp);
+        } else {
+            initApp();
+        }
+    </script>
+</body>
+</html>
